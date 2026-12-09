@@ -1,0 +1,114 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block titulo %}Horario del sistema{% endblock %}
+
+{% block estilos_extra %}
+    <link rel="stylesheet" href="{% static 'css/horarios/horarios.css' %}">
+    <link rel="stylesheet" href="{% static 'css/horarios/modals/editar_dia.css' %}">
+{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid horario-sistema-page">
+    <div class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-title"><i class="fas fa-clock"></i> Horario del sistema</h1>
+            <p class="page-subtitle">Configura los días y las horas en que el equipo puede ingresar.</p>
+        </div>
+    </div>
+
+    <section class="horario-estado card mb-4" aria-live="polite">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <span class="horario-estado-label">Estado de hoy{% if horario_hoy %} · {{ horario_hoy.get_dia_display }}{% endif %}</span>
+                <strong class="horario-estado-valor">
+                    {% if sistema_abierto %}Acceso habilitado{% else %}Fuera de horario{% endif %}
+                </strong>
+                {% if horario_hoy and horario_hoy.habilitado %}
+                    <span class="text-muted">({{ horario_hoy.hora_inicio|time:"H:i" }} – {{ horario_hoy.hora_fin|time:"H:i" }})</span>
+                {% elif horario_hoy %}
+                    <span class="text-muted">(día cerrado)</span>
+                {% endif %}
+            </div>
+            <div class="horario-reloj">Hora de Bolivia: <strong data-bolivia-time>--:--:--</strong></div>
+        </div>
+    </section>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="card horario-tabla-card">
+        <div class="card-header">
+            <h2 class="h5 mb-1">Horario semanal</h2>
+            <p class="text-muted mb-0">Los cambios se aplican inmediatamente a preventistas, repartidores y supervisores. El administrador siempre conserva el acceso.</p>
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0 horario-tabla">
+                <thead>
+                    <tr>
+                        <th scope="col">Día</th>
+                        <th scope="col">Acceso</th>
+                        <th scope="col">Horario</th>
+                        <th scope="col" class="text-right">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for horario in horarios %}
+                    <tr {% if horario_hoy and horario.dia == horario_hoy.dia %}class="horario-hoy"{% endif %}>
+                        <th scope="row">
+                            {{ horario.get_dia_display }}
+                            {% if horario_hoy and horario.dia == horario_hoy.dia %}<span class="horario-hoy-badge">Hoy</span>{% endif %}
+                        </th>
+                        <td>
+                            {% if horario.habilitado %}
+                                <span class="horario-badge horario-badge-abierto">Habilitado</span>
+                            {% else %}
+                                <span class="horario-badge horario-badge-cerrado">Cerrado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if horario.habilitado %}
+                                {{ horario.hora_inicio|time:"H:i" }} – {{ horario.hora_fin|time:"H:i" }}
+                            {% else %}
+                                <span class="text-muted">Sin acceso</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-right">
+                            <button
+                                type="button"
+                                class="btn btn-outline-primary btn-sm"
+                                data-toggle="modal"
+                                data-target="#modalEditarHorario"
+                                data-url="{% url 'editar_horario_dia' horario.dia %}"
+                                data-dia="{{ horario.get_dia_display }}"
+                                data-habilitado="{{ horario.habilitado|yesno:'true,false' }}"
+                                data-inicio="{{ horario.hora_inicio|time:'H:i' }}"
+                                data-fin="{{ horario.hora_fin|time:'H:i' }}"
+                                aria-label="Editar horario de {{ horario.get_dia_display }}"
+                            >
+                                <i class="fas fa-pen"></i> Editar
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No hay horarios configurados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% include 'horarios/modals/editar_dia.html' %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+    <script src="{% static 'js/horarios/horarios.js' %}"></script>
+    <script src="{% static 'js/horarios/modals/editar_dia.js' %}"></script>
+{% endblock %}

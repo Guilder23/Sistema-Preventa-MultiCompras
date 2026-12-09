@@ -1,0 +1,50 @@
+<div class="modal fade" id="modalEditarHorario" tabindex="-1" role="dialog" aria-labelledby="modalEditarHorarioTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form
+                method="post"
+                id="formHorarioDia"
+                action="{% if dia_edicion %}{% url 'editar_horario_dia' dia_edicion.dia %}{% endif %}"
+                data-auto-open="{% if dia_edicion %}true{% else %}false{% endif %}"
+            >
+                {% csrf_token %}
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title h5" id="modalEditarHorarioTitulo">Editar horario</h2>
+                        <p class="text-muted mb-0" data-dia-titulo>{% if dia_edicion %}{{ dia_edicion.get_dia_display }}{% else %}Selecciona un día{% endif %}</p>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {% if form_horario.non_field_errors %}
+                        <div class="alert alert-danger">{{ form_horario.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="form-group form-check horario-habilitado">
+                        {{ form_horario.habilitado }}
+                        <label class="form-check-label" for="{{ form_horario.habilitado.id_for_label }}">Habilitar acceso este día</label>
+                        {% for error in form_horario.habilitado.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <p class="horario-modal-ayuda">Si deshabilitas el día, los roles operativos no podrán ingresar, aunque haya horas configuradas.</p>
+                    <div class="form-row">
+                        <div class="form-group col-sm-6">
+                            <label for="{{ form_horario.hora_inicio.id_for_label }}">Hora de apertura</label>
+                            {{ form_horario.hora_inicio }}
+                            {% for error in form_horario.hora_inicio.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="{{ form_horario.hora_fin.id_for_label }}">Hora de cierre</label>
+                            {{ form_horario.hora_fin }}
+                            {% for error in form_horario.hora_fin.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar horario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

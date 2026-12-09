@@ -1,0 +1,76 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: #f5f7f5;
+    color: #1f2933;
+    font-family: Arial, sans-serif;
+}
+
+.acceso-cerrado {
+    width: min(100%, 520px);
+    padding: clamp(1.5rem, 6vw, 3rem);
+    border: 1px solid #e1e8e2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgba(2, 48, 12, 0.12);
+    text-align: center;
+}
+
+.acceso-logo {
+    display: block;
+    width: 100px;
+    height: 72px;
+    margin: 0 auto 1.5rem;
+    object-fit: contain;
+}
+
+.acceso-icono {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(115, 173, 45, 0.14);
+    color: #73ad2d;
+    font-size: 1.6rem;
+}
+
+.acceso-etiqueta {
+    margin-bottom: 0.4rem;
+    color: #73ad2d;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.acceso-cerrado h1 {
+    margin-bottom: 0.85rem;
+    color: #02300c;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    font-weight: 700;
+}
+
+.acceso-mensaje {
+    margin: 0 auto 1.5rem;
+    color: #59645d;
+    line-height: 1.6;
+}
+
+.acceso-cerrado .btn-primary {
+    border-color: #73ad2d;
+    background: #73ad2d;
+}
+
+.acceso-cerrado .btn-primary:hover {
+    border-color: #5d921f;
+    background: #5d921f;
+}

@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema fuera de horario</title>
+    <link rel="icon" href="{% static 'img/logoAlmacen.png' %}" type="image/png">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/horarios/acceso_restringido.css' %}">
+</head>
+<body>
+    <main class="acceso-cerrado">
+        <img src="{% static 'img/logoAlmacen.png' %}" alt="Distribuidora Jeremy" class="acceso-logo">
+        <div class="acceso-icono" aria-hidden="true"><i class="fas fa-clock"></i></div>
+        <p class="acceso-etiqueta">Horario de atención</p>
+        <h1>El sistema está fuera de horario</h1>
+        <p class="acceso-mensaje">No es posible ingresar en este momento. Intenta nuevamente dentro del horario de atención o comunícate con el administrador.</p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="btn btn-outline-secondary">Cerrar sesión</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-primary">Volver al inicio de sesión</a>
+        {% endif %}
+        {% if user.is_authenticated %}<span data-recargar-acceso="true" class="sr-only"></span>{% endif %}
+    </main>
+    <script src="{% static 'js/horarios/acceso_restringido.js' %}"></script>
+</body>
+</html>

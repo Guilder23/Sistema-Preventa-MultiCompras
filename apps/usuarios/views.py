@@ -22,6 +22,7 @@ from django.views.decorators.http import require_http_methods
 from .decorators import role_required
 from .models import PerfilUsuario
 from apps.pedidos.views import _formatear_hora_local_pedido
+from apps.horarios.services import puede_ingresar
 
 
 def index(request):
@@ -117,6 +118,9 @@ def login_view(request):
             if not perfil or not perfil.activo:
                 messages.error(request, "Tu usuario está bloqueado")
                 return redirect("login")
+
+        if not puede_ingresar(user):
+            return render(request, "horarios/acceso_restringido.html", status=403)
 
         request.session.pop(login_key, None)
         request.session.pop("login_wait_seconds", None)

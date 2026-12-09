@@ -1,0 +1,38 @@
+#modalEditarHorario .modal-content {
+    border: 0;
+    border-radius: var(--radio-lg);
+    overflow: hidden;
+    box-shadow: var(--sombra-hover);
+}
+
+#modalEditarHorario .modal-header,
+#modalEditarHorario .modal-footer {
+    border-color: var(--color-borde);
+}
+
+#modalEditarHorario .modal-title {
+    color: var(--color-secundario);
+    font-weight: 700;
+}
+
+#modalEditarHorario .horario-habilitado {
+    padding: 0.85rem 1rem 0.85rem 2.5rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-md);
+    background: var(--color-gris-claro);
+}
+
+#modalEditarHorario .horario-habilitado label {
+    margin-bottom: 0;
+    font-weight: 600;
+}
+
+#modalEditarHorario .horario-modal-ayuda {
+    color: var(--color-texto-secundario);
+    font-size: 0.88rem;
+}
+
+#modalEditarHorario .form-control:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 0.2rem var(--color-primario-soft);
+}

@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "apps.clientes",
     "apps.pedidos",
     "apps.reportes",
+    "apps.horarios",
 ]
 
 
@@ -73,6 +74,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.horarios.middleware.HorarioAccesoMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

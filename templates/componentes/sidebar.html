@@ -88,6 +88,13 @@
                 </li>
 
                 <li class="sidebar-item">
+                    <a href="{% url 'horario_sistema' %}" class="sidebar-link {% if request.resolver_match.url_name == 'horario_sistema' %}active{% endif %}" title="Horario del sistema">
+                        <i class="fas fa-clock"></i>
+                        <span>Horario del sistema</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-item">
                     <a href="{% url 'ayuda' %}" class="sidebar-link {% if request.resolver_match.url_name == 'ayuda' %}active{% endif %}" title="Ayuda">
                         <i class="fas fa-circle-question"></i>
                         <span>Ayuda</span>

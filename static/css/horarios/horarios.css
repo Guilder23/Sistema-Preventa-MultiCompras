@@ -1,0 +1,124 @@
+.horario-sistema-page {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.horario-estado {
+    border: 1px solid var(--color-borde);
+    border-left: 5px solid var(--color-primario);
+    border-radius: var(--radio-lg);
+    box-shadow: var(--sombra);
+}
+
+.horario-estado-label,
+.horario-estado-valor {
+    display: block;
+}
+
+.horario-estado-label {
+    color: var(--color-texto-secundario);
+    font-size: 0.85rem;
+}
+
+.horario-estado-valor {
+    color: var(--color-secundario);
+    font-size: 1.15rem;
+}
+
+.horario-reloj {
+    color: var(--color-texto-secundario);
+}
+
+.horario-reloj strong {
+    color: var(--color-texto);
+    font-variant-numeric: tabular-nums;
+}
+
+.horario-tabla-card {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-lg);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+}
+
+.horario-tabla-card .card-header {
+    padding: 1rem 1.25rem;
+    background: var(--color-blanco);
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.horario-tabla th,
+.horario-tabla td {
+    vertical-align: middle;
+    padding: 0.85rem 1rem;
+}
+
+.horario-tabla thead th {
+    color: var(--color-secundario);
+    background: var(--color-gris-claro);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.horario-hoy {
+    background: var(--color-primario-soft);
+}
+
+.horario-hoy-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    color: var(--color-secundario);
+    background: var(--color-primario-soft);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.horario-badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.horario-badge-abierto {
+    color: #155724;
+    background: #d4edda;
+}
+
+.horario-badge-cerrado {
+    color: #5f6368;
+    background: #eceff1;
+}
+
+@media (max-width: 575.98px) {
+    .horario-sistema-page {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .horario-tabla-card .card-header {
+        padding: 0.9rem;
+    }
+
+    .horario-tabla th,
+    .horario-tabla td {
+        padding: 0.65rem 0.45rem;
+        font-size: 0.82rem;
+    }
+
+    .horario-tabla .btn {
+        padding: 0.3rem 0.45rem;
+        font-size: 0.78rem;
+    }
+
+    .horario-hoy-badge {
+        display: block;
+        width: fit-content;
+        margin: 0.2rem 0 0;
+    }
+}
