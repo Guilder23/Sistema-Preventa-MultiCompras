@@ -1,8 +1,8 @@
 .transfer-page {
-    --transfer-ink: #172b3a;
+    --transfer-ink: #02300c;
     --transfer-muted: #647681;
     --transfer-line: #d7e0e5;
-    --transfer-accent: #087e78;
+    --transfer-accent: #73ad2d;
     padding: 1.5rem;
     color: var(--transfer-ink);
 }

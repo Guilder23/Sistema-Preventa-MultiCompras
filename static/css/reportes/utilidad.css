@@ -1,8 +1,8 @@
 .utilidad-page {
-    --utilidad-ink: #20323e;
+    --utilidad-ink: #02300c;
     --utilidad-muted: #687b86;
     --utilidad-line: #dce5e8;
-    --utilidad-teal: #087e78;
+    --utilidad-teal: #73ad2d;
     padding: 1.5rem;
     color: var(--utilidad-ink);
 }

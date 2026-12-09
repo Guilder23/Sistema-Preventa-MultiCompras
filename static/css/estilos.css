@@ -5,19 +5,19 @@
    ============================================================================ */
 
 :root {
-    /* Paleta basada en el Logo (Distribuidora Jeremy: Rojo, Blanco, Negro/Oscuro) */
-    --color-primario: #d32f2f;          /* Rojo principal un poco más brillante */
-    --color-primario-hover: #b71c1c;
-    --color-secundario: #121212;        /* Negro más profundo para navbar/footer */
-    --color-secundario-hover: #1f1f1f;
-    --color-acento: #ff5252;            /* Rojo acento brillante para botones de acción */
-    --color-acento-hover: #ff1744;
+    /* Paleta verde inspirada en Banco Ganadero */
+    --color-primario: #73ad2d;
+    --color-primario-hover: #73ad2d;
+    --color-secundario: #02300c;
+    --color-secundario-hover: #02300c;
+    --color-acento: #73ad2d;
+    --color-acento-hover: #73ad2d;
 
     /* Derivadas (usadas para bordes/hover suaves) */
-    --color-primario-soft: rgba(211, 47, 47, 0.08);
-    --color-secundario-soft: rgba(18, 18, 18, 0.12);
-    --color-borde-acento: rgba(211, 47, 47, 0.15);
-    --color-acento-soft: rgba(255, 82, 82, 0.12);
+    --color-primario-soft: rgba(115, 173, 45, 0.10);
+    --color-secundario-soft: rgba(2, 48, 12, 0.12);
+    --color-borde-acento: rgba(115, 173, 45, 0.22);
+    --color-acento-soft: rgba(139, 195, 74, 0.14);
 
     /* Estados */
     --color-exito: #16a34a;
@@ -105,4 +105,26 @@ a:hover {
 .btn-success {
     background-color: var(--color-exito) !important;
     border-color: var(--color-exito) !important;
+}
+
+/* Colores finales de marca: evita diferencias entre módulos y temas */
+.navbar-principal,
+.page-header {
+    background-color: #02300c !important;
+}
+
+.btn-nuevo,
+.card-tabla .table thead th,
+.sidebar-link.active,
+.sidebar-submenu-link.active,
+.login-header {
+    background-color: #73ad2d !important;
+}
+
+.btn-nuevo,
+.card-tabla .table thead th,
+.sidebar-link.active,
+.sidebar-submenu-link.active,
+.login-header {
+    border-color: #73ad2d !important;
 }
