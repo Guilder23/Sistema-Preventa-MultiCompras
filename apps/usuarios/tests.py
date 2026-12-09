@@ -5,6 +5,8 @@ from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.encoding import force_bytes
@@ -23,6 +25,37 @@ class AllowedHostsSettingsTests(TestCase):
             reloaded_module = importlib.reload(settings_module)
 
         self.assertIn("187.127.45.61", reloaded_module.ALLOWED_HOSTS)
+
+
+class BootstrapAdminCommandTests(TestCase):
+    @patch.dict(os.environ, {"ADMIN_USERNAME": "admin", "ADMIN_PASSWORD": "safe-test-password"})
+    def test_creates_admin_user_and_profile(self):
+        call_command("bootstrap_admin")
+
+        user = User.objects.get(username="admin")
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.check_password("safe-test-password"))
+        self.assertEqual(user.perfil.rol, "administrador")
+
+    @patch.dict(os.environ, {"ADMIN_USERNAME": "admin", "ADMIN_PASSWORD": "first-password"})
+    def test_existing_admin_password_is_not_reset_on_restart(self):
+        call_command("bootstrap_admin")
+        user = User.objects.get(username="admin")
+        user.set_password("changed-password")
+        user.save(update_fields=["password"])
+
+        call_command("bootstrap_admin")
+
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("changed-password"))
+
+    @patch.dict(os.environ, {"ADMIN_USERNAME": "admin"}, clear=False)
+    def test_requires_admin_password(self):
+        os.environ.pop("ADMIN_PASSWORD", None)
+
+        with self.assertRaises(CommandError):
+            call_command("bootstrap_admin")
 
 
 class PasswordResetFlowTests(TestCase):

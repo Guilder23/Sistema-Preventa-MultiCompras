@@ -2,6 +2,9 @@
 Django==5.1.1
 python-decouple==3.8
 psycopg2-binary==2.9.9
+dj-database-url==2.3.0
+gunicorn==23.0.0
+whitenoise==6.9.0
 
 # Imágenes
 Pillow==11.0.0
