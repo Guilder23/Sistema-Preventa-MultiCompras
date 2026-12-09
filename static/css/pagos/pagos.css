@@ -1,0 +1,416 @@
+.pagos-page {
+    --pagos-ink: #172b4d;
+    --pagos-muted: #718096;
+    --pagos-border: #e6ebf1;
+    --pagos-accent: #3569d4;
+    padding-bottom: 2rem;
+}
+
+.pagos-header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.pagos-card,
+.pagos-history {
+    border: 1px solid var(--pagos-border);
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.045);
+    margin-bottom: 1.25rem;
+}
+
+.pagos-card {
+    padding: 1.25rem;
+}
+
+.pagos-card-heading,
+.pagos-register-heading {
+    align-items: center;
+    display: flex;
+    gap: 0.85rem;
+    margin-bottom: 1.15rem;
+}
+
+.pagos-card-heading h2,
+.pagos-register-heading h2,
+.pagos-results-heading h2 {
+    color: var(--pagos-ink);
+    font-size: 1.05rem;
+    font-weight: 750;
+    margin: 0 0 0.2rem;
+}
+
+.pagos-card-heading p,
+.pagos-register-heading p,
+.pagos-results-heading p {
+    color: var(--pagos-muted);
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.pagos-heading-icon {
+    align-items: center;
+    background: #eef3ff;
+    border-radius: 12px;
+    color: var(--pagos-accent);
+    display: flex;
+    flex: 0 0 42px;
+    height: 42px;
+    justify-content: center;
+}
+
+.pagos-heading-icon-green {
+    background: #e9f8ef;
+    color: #16834b;
+}
+
+.pagos-heading-icon-blue {
+    background: #eaf5ff;
+    color: #2874bd;
+}
+
+.pagos-filter-form {
+    align-items: end;
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: minmax(210px, 1.5fr) repeat(2, minmax(150px, 1fr)) auto;
+}
+
+.pagos-history-filters {
+    align-items: end;
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: minmax(180px, 1.3fr) repeat(2, minmax(145px, 1fr)) minmax(180px, 1.2fr) auto;
+}
+
+.pagos-history-filters .form-group {
+    margin-bottom: 0;
+}
+
+.pagos-filter-actions {
+    display: flex;
+    gap: 0.45rem;
+}
+
+.pagos-history-summary {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 1.25rem;
+}
+
+.pagos-summary-card {
+    background: #fff;
+    border: 1px solid var(--pagos-border);
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.045);
+    padding: 1rem 1.15rem;
+}
+
+.pagos-summary-card span {
+    color: var(--pagos-muted);
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.pagos-summary-card strong {
+    color: var(--pagos-ink);
+    font-size: 1.35rem;
+}
+
+.pagos-filter-form .form-group,
+.pagos-register-grid .form-group {
+    margin-bottom: 0;
+}
+
+.pagos-page label {
+    color: var(--pagos-ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+.pagos-filter-action .btn {
+    min-height: 38px;
+    white-space: nowrap;
+}
+
+.pagos-rangos {
+    border-top: 1px solid var(--pagos-border);
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+}
+
+.pagos-rangos-title {
+    color: #526179;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+}
+
+.pagos-rangos-title i {
+    color: #d38b22;
+    margin-right: 0.3rem;
+}
+
+.pagos-rangos-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+}
+
+.pagos-rango-chip {
+    background: #fff6e8;
+    border: 1px solid #f4ddb6;
+    border-radius: 999px;
+    color: #8a5a10;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.3rem 0.65rem;
+}
+
+.pagos-rangos small {
+    color: var(--pagos-muted);
+}
+
+.pagos-alert {
+    align-items: flex-start;
+    border-radius: 10px;
+    display: flex;
+    font-size: 0.88rem;
+    gap: 0.55rem;
+    margin: 0 0 1rem;
+    padding: 0.8rem 1rem;
+}
+
+.pagos-alert-error {
+    background: #fff0ef;
+    color: #a32d28;
+}
+
+.pagos-alert-warning {
+    background: #fff7e8;
+    color: #8a5a10;
+}
+
+.pagos-results {
+    background: #fff;
+    border: 1px solid var(--pagos-border);
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(23, 43, 77, 0.045);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+}
+
+.pagos-results-heading {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding: 1.2rem 1.25rem;
+}
+
+.pagos-total-ventas {
+    text-align: right;
+}
+
+.pagos-total-ventas span,
+.pagos-payout span {
+    color: var(--pagos-muted);
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.pagos-total-ventas strong {
+    color: var(--pagos-ink);
+    font-size: 1.35rem;
+}
+
+.pagos-table-wrap {
+    border-bottom: 1px solid var(--pagos-border);
+    border-top: 1px solid var(--pagos-border);
+    max-height: 360px;
+}
+
+.pagos-table {
+    color: #334155;
+    font-size: 0.84rem;
+}
+
+.pagos-table thead th {
+    background: #f7f9fc;
+    border-bottom: 1px solid var(--pagos-border);
+    border-top: 0;
+    color: #68778e;
+    font-size: 0.73rem;
+    letter-spacing: 0.035em;
+    padding: 0.75rem 1rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.pagos-table td {
+    border-top: 1px solid #eef1f5;
+    padding: 0.7rem 1rem;
+    vertical-align: middle;
+}
+
+.pagos-pedido-id {
+    background: #eef3ff;
+    border-radius: 6px;
+    color: #315eb7;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 0.25rem 0.45rem;
+}
+
+.pagos-register-form {
+    padding: 1.25rem;
+}
+
+.pagos-register-heading {
+    margin-bottom: 1rem;
+}
+
+.pagos-register-grid {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: minmax(150px, 0.8fr) minmax(170px, 1fr) minmax(220px, 1.5fr) minmax(170px, 1fr);
+}
+
+.pagos-comment label span {
+    color: var(--pagos-muted);
+    font-weight: 500;
+}
+
+.pagos-payout {
+    background: #eef9f2;
+    border: 1px solid #d5efdf;
+    border-radius: 8px;
+    padding: 0.48rem 0.8rem;
+}
+
+.pagos-payout strong {
+    color: #16834b;
+    font-size: 1.2rem;
+}
+
+.pagos-submit-row {
+    align-items: center;
+    border-top: 1px solid var(--pagos-border);
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 1rem;
+}
+
+.pagos-submit-hint {
+    color: var(--pagos-muted);
+    font-size: 0.78rem;
+}
+
+.pagos-empty {
+    align-items: center;
+    background: #f8fafc;
+    border: 1px dashed #d5dde8;
+    border-radius: 12px;
+    color: var(--pagos-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1.25rem;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+.pagos-empty strong {
+    color: var(--pagos-ink);
+}
+
+.pagos-empty-icon {
+    color: #9aa8bb;
+    font-size: 1.6rem;
+    margin-bottom: 0.25rem;
+}
+
+.pagos-history {
+    overflow: hidden;
+    padding-top: 1.25rem;
+}
+
+.pagos-history > .pagos-card-heading {
+    padding: 0 1.25rem;
+}
+
+.pagos-history-table {
+    min-width: 930px;
+}
+
+.pagos-history-comment {
+    max-width: 180px;
+    overflow-wrap: anywhere;
+}
+
+.pagos-history-empty {
+    color: var(--pagos-muted) !important;
+    padding: 1.5rem !important;
+    text-align: center;
+}
+
+.pagos-pagination {
+    align-items: center;
+    border-top: 1px solid var(--pagos-border);
+    color: var(--pagos-muted);
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    padding: 0.9rem;
+}
+
+@media (max-width: 900px) {
+    .pagos-filter-form,
+    .pagos-history-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pagos-register-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575px) {
+    .pagos-card {
+        padding: 1rem;
+    }
+
+    .pagos-filter-form,
+    .pagos-history-filters,
+    .pagos-register-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pagos-history-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .pagos-results-heading,
+    .pagos-submit-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pagos-total-ventas {
+        text-align: left;
+    }
+
+    .pagos-register-form {
+        padding: 1rem;
+    }
+}

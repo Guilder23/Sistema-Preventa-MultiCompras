@@ -83,6 +83,13 @@
                     </a>
                 </li>
 
+                <li class="sidebar-item">
+                    <a href="{% url 'admin_pagos' %}" class="sidebar-link {% if 'pago' in request.resolver_match.url_name %}active{% endif %}" title="Pagos a preventistas">
+                        <i class="fas fa-money-bill-transfer"></i>
+                        <span>Pagos</span>
+                    </a>
+                </li>
+
                 <li class="sidebar-section">
                     <span class="sidebar-section-title">SISTEMA</span>
                 </li>

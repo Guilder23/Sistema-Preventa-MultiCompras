@@ -1,0 +1,176 @@
+{% extends 'base/base.html' %}
+{% load static l10n %}
+
+{% block titulo %}Registrar pago{% endblock %}
+
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'css/pagos/pagos.css' %}">
+<link rel="stylesheet" href="{% static 'css/pagos/nuevo_pago.css' %}">
+{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid pagos-page pagos-new-page">
+    <div class="page-header pagos-header pagos-new-header">
+        <div class="page-header-content">
+            <h1 class="page-title"><i class="fas fa-hand-holding-dollar"></i> Registrar pago</h1>
+            <p class="page-subtitle">Selecciona al preventista, revisa sus preventas entregadas y calcula la comisión.</p>
+        </div>
+        <a href="{% url 'admin_pagos' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al historial
+        </a>
+    </div>
+
+    <section class="card pagos-card">
+        <div class="pagos-card-heading">
+            <div class="pagos-heading-icon"><i class="fas fa-filter"></i></div>
+            <div>
+                <h2>Seleccionar preventista y período</h2>
+                <p>Se mostrarán sus preventas entregadas y todavía no pagadas.</p>
+            </div>
+        </div>
+        <form method="get" action="{% url 'nuevo_pago' %}" class="pagos-filter-form" id="pagosFilterForm" data-preventista-id="{{ preventista_id }}">
+            <div class="form-group">
+                <label for="preventista">Preventista</label>
+                <select class="form-control" id="preventista" name="preventista" required>
+                    <option value="">Selecciona un preventista</option>
+                    {% for item in preventistas %}
+                    <option value="{{ item.id }}" {% if preventista_id == item.id|stringformat:"s" %}selected{% endif %}>
+                        {{ item.get_full_name|default:item.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="fechaDesde">Desde</label>
+                <input class="form-control" type="date" id="fechaDesde" name="fecha_desde" value="{{ fecha_desde }}" required>
+            </div>
+            <div class="form-group">
+                <label for="fechaHasta">Hasta</label>
+                <input class="form-control" type="date" id="fechaHasta" name="fecha_hasta" value="{{ fecha_hasta }}" required>
+            </div>
+            <div class="form-group pagos-filter-action">
+                <button class="btn btn-primary" type="submit"><i class="fas fa-magnifying-glass"></i> Consultar preventas</button>
+            </div>
+        </form>
+
+        {% if error_fechas %}
+        <div class="pagos-alert pagos-alert-error"><i class="fas fa-circle-exclamation"></i> {{ error_fechas }}</div>
+        {% endif %}
+
+        {% if rangos_pagados_json %}
+        <div class="pagos-rangos">
+            <div class="pagos-rangos-title"><i class="fas fa-lock"></i> Períodos ya pagados para este preventista</div>
+            <div class="pagos-rangos-list">
+                {% for rango in rangos_pagados_json %}
+                <span class="pagos-rango-chip">{{ rango.desde_display }} – {{ rango.hasta_display }}</span>
+                {% endfor %}
+            </div>
+            <small>Los períodos registrados no se pueden volver a pagar ni pueden solaparse con otro pago.</small>
+        </div>
+        {% endif %}
+    </section>
+
+    {% if periodo_pagado %}
+    <div class="pagos-alert pagos-alert-warning">
+        <i class="fas fa-triangle-exclamation"></i>
+        El rango seleccionado se cruza con un período que ya fue pagado. Elige fechas que no se solapen.
+    </div>
+    {% elif preventista and fecha_desde and fecha_hasta and not error_fechas %}
+        {% if pedidos %}
+        <section class="pagos-results">
+            <div class="pagos-results-heading">
+                <div>
+                    <h2>Preventas entregadas</h2>
+                    <p>{{ preventista.get_full_name|default:preventista.username }} · {{ fecha_desde_display }} al {{ fecha_hasta_display }}</p>
+                </div>
+                <div class="pagos-total-ventas">
+                    <span>Total neto de ventas</span>
+                    <strong>Bs {{ total_ventas|floatformat:2 }}</strong>
+                </div>
+            </div>
+
+            <div class="table-responsive pagos-table-wrap">
+                <table class="table pagos-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Preventa</th>
+                            <th>Cliente</th>
+                            <th>Fecha de entrega</th>
+                            <th class="text-right">Venta neta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pedido in pedidos %}
+                        <tr>
+                            <td><span class="pagos-pedido-id">#{{ pedido.id }}</span></td>
+                            <td>{{ pedido.cliente.nombres }}{% if pedido.cliente.apellidos %} {{ pedido.cliente.apellidos }}{% endif %}</td>
+                            <td>{{ pedido.fecha_vendido|date:"d/m/Y" }}</td>
+                            <td class="text-right font-weight-bold">Bs {{ pedido.venta_neta|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <form method="post" class="pagos-register-form" id="pagosRegisterForm" data-total="{{ total_ventas|unlocalize }}" data-can-register="{{ puede_registrar|yesno:'true,false' }}">
+                {% csrf_token %}
+                <input type="hidden" name="preventista" value="{{ preventista.id }}">
+                <input type="hidden" name="fecha_desde" value="{{ fecha_desde }}">
+                <input type="hidden" name="fecha_hasta" value="{{ fecha_hasta }}">
+                <div class="pagos-register-heading">
+                    <div class="pagos-heading-icon pagos-heading-icon-green"><i class="fas fa-hand-holding-dollar"></i></div>
+                    <div>
+                        <h2>Comisión del preventista</h2>
+                        <p>El monto se actualiza al ingresar el porcentaje.</p>
+                    </div>
+                </div>
+                <div class="pagos-register-grid">
+                    <div class="form-group">
+                        <label for="porcentaje">Porcentaje de comisión</label>
+                        <div class="input-group">
+                            <input class="form-control" type="number" id="porcentaje" name="porcentaje" min="0.01" max="100" step="0.01" placeholder="Ej. 5" required>
+                            <div class="input-group-append"><span class="input-group-text">%</span></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaPago">Fecha del pago</label>
+                        <input class="form-control" type="date" id="fechaPago" name="fecha_pago" value="{{ fecha_pago_hoy }}" required>
+                    </div>
+                    <div class="form-group pagos-comment">
+                        <label for="comentario">Comentario <span>(opcional)</span></label>
+                        <textarea class="form-control" id="comentario" name="comentario" rows="2" maxlength="2000" placeholder="Detalle o referencia del pago"></textarea>
+                    </div>
+                    <div class="pagos-payout">
+                        <span>Monto a pagar</span>
+                        <strong id="montoCalculado">Bs 0,00</strong>
+                    </div>
+                </div>
+                <div class="pagos-submit-row">
+                    <span class="pagos-submit-hint"><i class="fas fa-circle-info"></i> Las preventas incluidas quedarán asociadas al historial y no se volverán a pagar.</span>
+                    <button class="btn btn-success btn-lg" type="submit" {% if not puede_registrar %}disabled{% endif %}>
+                        <i class="fas fa-check"></i> Registrar pago
+                    </button>
+                </div>
+                <div class="pagos-alert pagos-alert-warning pagos-preview-dirty" id="previewDirty" hidden>
+                    Cambiaste los filtros. Consulta nuevamente el período antes de registrar el pago.
+                </div>
+                <div class="pagos-alert pagos-alert-warning pagos-overlap-live" id="overlapWarning" hidden>
+                    El período elegido se cruza con un período ya pagado.
+                </div>
+            </form>
+        </section>
+        {% else %}
+        <div class="pagos-empty">
+            <div class="pagos-empty-icon"><i class="fas fa-receipt"></i></div>
+            <strong>No hay preventas pendientes de pago</strong>
+            <span>No se encontraron entregas dentro de este rango para el preventista seleccionado.</span>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{{ rangos_pagados_json|json_script:"rangosPagados" }}
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{% static 'js/pagos/nuevo_pago.js' %}"></script>
+{% endblock %}
