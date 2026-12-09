@@ -17,5 +17,5 @@ services:
         value: admin
       - key: ADMIN_EMAIL
         value: admin@example.com
-      - key: admin12345
+      - key: ADMIN_PASSWORD
         sync: false
