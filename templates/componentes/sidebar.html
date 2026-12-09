@@ -34,12 +34,14 @@
                     </a>
                 </li>
 
+                {% comment %}
                 <li class="sidebar-item">
                     <a href="{% url 'transferir_clientes' %}" class="sidebar-link {% if request.resolver_match.url_name == 'transferir_clientes' %}active{% endif %}" title="Transferir clientes">
                         <i class="fas fa-people-arrows-left-right"></i>
                         <span>Transferir clientes</span>
                     </a>
                 </li>
+                {% endcomment %}
 
                 <li class="sidebar-item">
                     <a href="{% url 'clientes_mapa' %}" class="sidebar-link {% if request.resolver_match.url_name == 'clientes_mapa' %}active{% endif %}" title="Mapa de Clientes">

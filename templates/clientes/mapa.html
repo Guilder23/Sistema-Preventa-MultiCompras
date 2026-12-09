@@ -73,9 +73,9 @@
                                     <strong>Responsable actual:</strong>
                                     <span id="responsableActualMapa">Sin asignar</span>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="btnAbrirCambioResponsable">
+                                {% comment %} <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="btnAbrirCambioResponsable">
                                     Cambiar responsable
-                                </button>
+                                </button> {% endcomment %}
                                 <form id="formCambiarResponsable" class="mt-2" data-url-template="{% url 'cambiar_responsable_cliente' 0 %}" hidden>
                                     {% csrf_token %}
                                     <label for="responsableClienteMapa" class="form-label mb-1">Nuevo responsable</label>
