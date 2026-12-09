@@ -1,0 +1,245 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block titulo %}Reportes{% endblock %}
+
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
+{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid">
+    <div class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-title"><i class="fas fa-file-pdf"></i> Reportes</h1>
+            <p class="page-subtitle">Impresión y reportes de pedidos</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="report-card report-card--primary">
+                <div class="report-card-icon"><i class="fas fa-clipboard-list"></i></div>
+                <div class="report-card-body">
+                    <div class="report-card-label">Pedidos</div>
+                    <div class="report-card-value">{{ total_pedidos }}</div>
+                    <div class="report-card-sub">Monto: Bs {{ total_monto|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="report-card report-card--success">
+                <div class="report-card-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="report-card-body">
+                    <div class="report-card-label">Vendidos</div>
+                    <div class="report-card-value">{{ total_vendidos }}</div>
+                    <div class="report-card-sub">Subtotal: Bs {{ subtotal_vendidos|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="report-card report-card--warning">
+                <div class="report-card-icon"><i class="fas fa-clock"></i></div>
+                <div class="report-card-body">
+                    <div class="report-card-label">Pendientes</div>
+                    <div class="report-card-value">{{ total_pendientes }}</div>
+                    <div class="report-card-sub">Subtotal: Bs {{ subtotal_pendientes|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="report-card report-card--danger">
+                <div class="report-card-icon"><i class="fas fa-ban"></i></div>
+                <div class="report-card-body">
+                    <div class="report-card-label">Anulados</div>
+                    <div class="report-card-value">{{ total_anulados }}</div>
+                    <div class="report-card-sub">Subtotal: Bs {{ subtotal_anulados|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            {# Pestañas #}
+            <div class="reportes-tabs mb-3" id="reportesTabs" data-tab="{{ tipo|default:'general' }}">
+                <button type="button" class="reportes-tab-btn {% if tipo == 'general' or not tipo %}active{% endif %}" data-tab="general">
+                    <i class="fas fa-chart-bar"></i> General
+                </button>
+                <button type="button" class="reportes-tab-btn {% if tipo == 'despacho' %}active{% endif %}" data-tab="despacho">
+                    <i class="fas fa-truck"></i> Despacho
+                </button>
+                <button type="button" class="reportes-tab-btn {% if tipo == 'devoluciones' %}active{% endif %}" data-tab="devoluciones">
+                    <i class="fas fa-undo"></i> Devoluciones
+                </button>
+                <a class="reportes-tab-btn" href="{% url 'reporte_utilidad' %}">
+                    <i class="fas fa-chart-line"></i> Utilidad
+                </a>
+            </div>
+
+            {# Filtros #}
+            <form method="get" id="filtro-reportes" data-pdf-url="{% url 'reporte_pedidos_pdf' %}">
+                <input type="hidden" name="tipo" value="{{ tipo|default:'general' }}">
+                
+                {# ===== GENERAL ===== #}
+                <div class="reportes-filtros-grupo filtro-grupo-general" style="display: {% if tipo == 'general' or not tipo %}block{% else %}none{% endif %};">
+                    <div class="reportes-filtros-grid reportes-filtros-grid--general">
+                        <div class="filtro-item filtro-item--buscar">
+                            <label class="small text-muted">Buscar</label>
+                            <input type="text" name="q" id="q_general" value="{{ q }}" class="form-control" placeholder="Cliente, CI/NIT, preventista, repartidor" autocomplete="off">
+                        </div>
+                        <div class="filtro-item">
+                            <label class="small text-muted">Estado</label>
+                            <select name="estado" class="form-control">
+                                <option value="">Todos</option>
+                                <option value="pendiente" {% if estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                                <option value="vendido" {% if estado == 'vendido' %}selected{% endif %}>Vendido</option>
+                                <option value="no_entregado" {% if estado == 'no_entregado' %}selected{% endif %}>No entregado</option>
+                                <option value="anulado" {% if estado == 'anulado' %}selected{% endif %}>Anulado</option>
+                            </select>
+                        </div>
+                        <div class="filtro-item">
+                            <label class="small text-muted">Preventista</label>
+                            <select name="preventista" class="form-control">
+                                <option value="">Todos</option>
+                                {% for u in preventistas %}
+                                    <option value="{{ u.id }}" {% if preventista == u.id|stringformat:'s' %}selected{% endif %}>
+                                        {{ u.get_full_name|default:u.username }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="filtro-item">
+                            <label class="small text-muted">Desde</label>
+                            <input type="date" name="desde" value="{{ desde }}" class="form-control">
+                        </div>
+                        <div class="filtro-item">
+                            <label class="small text-muted">Hasta</label>
+                            <input type="date" name="hasta" value="{{ hasta }}" class="form-control">
+                        </div>
+                        <div class="filtro-item filtro-item--pdf">
+                            <label class="small text-muted d-block">PDF</label>
+                            <a class="btn btn-danger btn-icon-only btn-pdf-reportes" href="{% url 'reporte_pedidos_pdf' %}" target="_blank" rel="noopener" title="Exportar PDF">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {# ===== DEVOLUCIONES ===== #}
+                <div class="reportes-filtros-grupo filtro-grupo-devoluciones" style="display: {% if tipo == 'devoluciones' %}block{% else %}none{% endif %};">
+                    <div class="reportes-filtros-grid reportes-filtros-grid--devoluciones">
+                        <div class="filtro-item filtro-item--buscar">
+                            <label class="small text-muted">Buscar</label>
+                            <input type="text" name="q" id="q_devoluciones_reporte" value="{{ q }}" class="form-control" placeholder="Cliente, CI/NIT, preventista, repartidor, producto" autocomplete="off">
+                        </div>
+                        <div class="filtro-item">
+                            <label class="small text-muted">Desde</label>
+                            <input type="date" name="desde" value="{{ desde }}" class="form-control">
+                        </div>
+                        <div class="filtro-item">
+                            <label class="small text-muted">Hasta</label>
+                            <input type="date" name="hasta" value="{{ hasta }}" class="form-control">
+                        </div>
+                        <div class="filtro-item filtro-item--pdf">
+                            <label class="small text-muted d-block">PDF</label>
+                            <a class="btn btn-danger btn-icon-only btn-pdf-reportes" href="{% url 'reporte_pedidos_pdf' %}" target="_blank" rel="noopener" title="Exportar PDF">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 tabla-reportes-compacta">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Cliente</th>
+                            <th>Cliente por</th>
+                            <th>Pedido por</th>
+                            <th>Repartidor</th>
+                            <th>F. pedido</th>
+                            <th>F. entrega</th>
+                            <th>F. vendido</th>
+                            <th>Estado</th>
+                            <th>Estado entrega</th>
+                            <th>Total bruto</th>
+                            <th>Total real</th>
+                            <th class="text-center">PDF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in page_obj.object_list %}
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td>{{ p.cliente_corto }}</td>
+                            <td>{{ p.cliente_registrado_por }}</td>
+                            <td>{{ p.pedido_registrado_por }}</td>
+                            <td>{{ p.repartidor_nombre }}</td>
+                            <td>{{ p.fecha_pedido_display }}</td>
+                            <td>{{ p.fecha_entrega_display }}</td>
+                            <td>{{ p.fecha_vendido_display }}</td>
+                            <td><span class="estado-badge estado-badge--{{ p.estado_key }}">{{ p.get_estado_display }}</span></td>
+                            <td><span class="estado-badge estado-badge-entrega estado-badge--{{ p.estado_entrega_key }}">{{ p.estado_entrega }}</span></td>
+                            <td>Bs {{ p.total|floatformat:2 }}</td>
+                            <td>Bs {{ p.total_neto|floatformat:2 }}</td>
+                            <td class="text-center">
+                                <a class="btn btn-danger btn-sm" href="{% url 'reporte_pedido_pdf' p.id %}" target="_blank" rel="noopener">
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="12" class="text-center text-muted py-4">No hay pedidos para mostrar.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {# Paginación estilo pedidos #}
+    {% if page_obj %}
+    <nav aria-label="Paginación de reportes" class="mt-3">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&estado={{ estado }}&tipo={{ tipo }}&estado_entrega={{ estado_entrega }}&preventista={{ preventista }}&desde={{ desde }}&hasta={{ hasta }}&desde_entrega={{ desde_entrega }}&hasta_entrega={{ hasta_entrega }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+            {% endif %}
+
+            {% for num in paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?q={{ q }}&estado={{ estado }}&tipo={{ tipo }}&estado_entrega={{ estado_entrega }}&preventista={{ preventista }}&desde={{ desde }}&hasta={{ hasta }}&desde_entrega={{ desde_entrega }}&hasta_entrega={{ hasta_entrega }}&page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&estado={{ estado }}&tipo={{ tipo }}&estado_entrega={{ estado_entrega }}&preventista={{ preventista }}&desde={{ desde }}&hasta={{ hasta }}&desde_entrega={{ desde_entrega }}&hasta_entrega={{ hasta_entrega }}&page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{% static 'js/reportes/tabs.js' %}"></script>
+<script src="{% static 'js/reportes/reportes.js' %}"></script>
+{% endblock %}

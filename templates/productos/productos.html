@@ -1,0 +1,206 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block titulo %}Productos{% endblock %}
+
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'css/productos/productos.css' %}">
+<link rel="stylesheet" href="{% static 'css/productos/modals/crea.css' %}">
+<link rel="stylesheet" href="{% static 'css/productos/modals/edita.css' %}">
+<link rel="stylesheet" href="{% static 'css/productos/modals/ver.css' %}">
+<link rel="stylesheet" href="{% static 'css/productos/modals/inventario.css' %}">
+<link rel="stylesheet" href="{% static 'css/productos/modals/elimina.css' %}">
+{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid">
+    <div class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-title"><i class="fas fa-box"></i> Productos</h1>
+            <p class="page-subtitle">Catálogo de productos y precios</p>
+        </div>
+        {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+        <button type="button" class="btn btn-nuevo btn-lg" data-toggle="modal" data-target="#modalCrearProducto">
+            <i class="fas fa-plus"></i> Nuevo Producto
+        </button>
+        {% endif %}
+    </div>
+
+    <div class="card card-filtros">
+        <div class="card-body py-3">
+            <div class="row align-items-center">
+                <div class="col-md-4 mb-2 mb-md-0">
+                    <div class="input-group input-group-sm">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-white border-right-0"><i class="fas fa-search text-muted"></i></span>
+                        </div>
+                        <input type="text" class="form-control form-control-sm border-left-0" id="buscarProducto" placeholder="Buscar por código o nombre..." value="{{ q }}">
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <select class="form-control form-control-sm" id="estadoProducto" name="estado">
+                        <option value="" {% if not estado %}selected{% endif %}>Todos los estados</option>
+                        <option value="activo" {% if estado == 'activo' %}selected{% endif %}>Activos</option>
+                        <option value="inactivo" {% if estado == 'inactivo' %}selected{% endif %}>Inactivos</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <select class="form-control form-control-sm" id="stockProducto" name="stock">
+                        <option value="" {% if not stock %}selected{% endif %}>Todo el stock</option>
+                        <option value="verde" {% if stock == 'verde' %}selected{% endif %}>Stock alto</option>
+                        <option value="amarillo" {% if stock == 'amarillo' %}selected{% endif %}>Stock medio</option>
+                        <option value="rojo" {% if stock == 'rojo' %}selected{% endif %}>Stock bajo</option>
+                    </select>
+                </div>
+                <div class="col-md-2 text-right">
+                    <small class="text-muted">Mostrando {{ productos|length }} productos</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-tabla">
+        <div class="table-responsive">
+            <table class="table table-sm tabla-productos mb-0" id="tablaProductos">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;" class="text-center">Imagen</th>
+                        <th style="width: 12%;">Código</th>
+                        <th style="width: 22%;">Producto</th>
+                        <th style="width: 10%;" class="text-center">Stock</th>
+                        <th style="width: 10%;" class="text-center">Agregado</th>
+                        <th style="width: 10%;">V. Unidad</th>
+                        {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                        <th style="width: 10%;">C. Unidad</th>
+                        {% endif %}
+                        <th style="width: 10%;">V. Caja</th>
+                        {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                        <th style="width: 10%;">C. Caja</th>
+                        {% endif %}
+                        <th style="width: 10%;" class="text-center">Estado</th>
+                        <th style="width: 14%;" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in productos %}
+                    <tr data-row>
+                        <td class="text-center">
+                            {% if p.foto %}
+                                <img src="{{ p.foto.url }}" alt="Imagen de {{ p.nombre }}" class="producto-thumb">
+                            {% else %}
+                                <div class="producto-thumb producto-thumb--empty" aria-label="Sin imagen">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td><span class="codigo-badge">{{ p.codigo }}</span></td>
+                        <td>
+                            <div class="font-weight-bold">{{ p.nombre }}</div>
+                            {% if p.descripcion %}<small class="text-muted">{{ p.descripcion|truncatechars:60 }}</small>{% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if p.stock_unidades <= p.stock_umbral_rojo %}
+                                <span class="badge-stock badge-stock-rojo" title="Stock bajo">{{ p.stock_unidades }}</span>
+                            {% elif p.stock_unidades <= p.stock_umbral_amarillo %}
+                                <span class="badge-stock badge-stock-amarillo" title="Stock medio">{{ p.stock_unidades }}</span>
+                            {% else %}
+                                <span class="badge-stock badge-stock-verde" title="Stock alto">{{ p.stock_unidades }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="badge-stock badge-stock-verde" title="Suma de entradas de inventario">{{ p.stock_agregado }}</span>
+                        </td>
+                        <td>Bs {{ p.precio_unidad|floatformat:2 }}</td>
+                        {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                        <td>Bs {{ p.precio_compra_unidad|floatformat:2 }}</td>
+                        {% endif %}
+                        <td>Bs {{ p.precio_caja|floatformat:2 }}</td>
+                        {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                        <td>Bs {{ p.precio_compra_caja|floatformat:2 }}</td>
+                        {% endif %}
+                        <td class="text-center">
+                            {% if p.activo %}
+                            <span class="badge-estado badge-estado-activo"><i class="fas fa-check-circle"></i> Activo</span>
+                            {% else %}
+                            <span class="badge-estado badge-estado-inactivo"><i class="fas fa-times-circle"></i> Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="acciones-btns">
+                                <button type="button" class="btn btn-info btn-sm btn-ver-producto" data-producto-id="{{ p.id }}" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                                <button type="button" class="btn btn-success btn-sm btn-ajustar-inventario-producto" data-producto-id="{{ p.id }}" title="Ajustar inventario">
+                                    <i class="fas fa-boxes-stacked"></i>
+                                </button>
+                                <button type="button" class="btn btn-warning btn-sm btn-editar-producto" data-producto-id="{{ p.id }}" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm btn-bloquear-producto" data-producto-id="{{ p.id }}" data-producto-nombre="{{ p.nombre }}" title="Bloquear/Activar">
+                                    <i class="fas fa-lock"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if user.is_superuser or user.perfil.rol == 'administrador' %}11{% else %}9{% endif %}" class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-2"></i>
+                            <p class="text-muted">No hay productos registrados</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Controles de paginación -->
+    {% if paginator.num_pages > 1 %}
+    <nav aria-label="Paginación de productos" class="mt-3">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&estado={{ estado }}&stock={{ stock }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+            {% endif %}
+
+            {% for num in paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?q={{ q }}&estado={{ estado }}&stock={{ stock }}&page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&estado={{ estado }}&stock={{ stock }}&page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% include 'productos/modals/crea.html' %}
+    {% include 'productos/modals/edita.html' %}
+    {% include 'productos/modals/ver.html' %}
+    {% include 'productos/modals/inventario.html' %}
+    {% include 'productos/modals/elimina.html' %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{% static 'js/productos/modals/crea.js' %}"></script>
+<script src="{% static 'js/productos/modals/edita.js' %}"></script>
+<script src="{% static 'js/productos/modals/ver.js' %}"></script>
+<script src="{% static 'js/productos/modals/inventario.js' %}"></script>
+<script src="{% static 'js/productos/modals/elimina.js' %}"></script>
+<script src="{% static 'js/productos/productos.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,299 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block titulo %}Pedidos{% endblock %}
+
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'css/pedidos/pedidos.css' %}?v=20260716">
+<link rel="stylesheet" href="{% static 'css/pedidos/modals/edita.css' %}">
+<link rel="stylesheet" href="{% static 'css/pedidos/modals/ver.css' %}">
+<link rel="stylesheet" href="{% static 'css/pedidos/modals/anula.css' %}">
+{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid" id="pedidosPage">
+    <div class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-title"><i class="fas fa-clipboard-list"></i> Pedidos</h1>
+            <p class="page-subtitle">Registro e historial de pedidos</p>
+        </div>
+        {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
+            <a href="{% url 'crear_pedido' %}" class="btn btn-nuevo btn-lg">
+                <i class="fas fa-plus"></i> Nuevo Pedido
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="card card-filtros">
+        <div class="card-body py-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div class="pedido-tabs" id="pedidoTabs" data-tab="{{ vista_pedidos|default:'pendientes' }}">
+                    <button type="button" class="pedido-tab-btn {% if vista_pedidos != 'anteriores' %}active{% endif %}" data-tab="pendientes">
+                        Pendientes
+                    </button>
+                    <button type="button" class="pedido-tab-btn {% if vista_pedidos == 'anteriores' %}active{% endif %}" data-tab="anteriores">
+                        Anteriores
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap mt-2 mt-md-0">
+                    <small class="text-muted mr-4">Pedidos hoy: <strong>{{ total_pedidos_hoy }}</strong></small>
+                    <small class="text-muted mr-4">Total bruto hoy: <strong>Bs {{ total_bruto_hoy|floatformat:2 }}</strong></small>
+                    <small class="text-muted">Total real hoy: <strong>Bs {{ total_real_hoy|floatformat:2 }}</strong></small>
+                </div>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <div class="input-group input-group-sm">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-white border-right-0"><i class="fas fa-search text-muted"></i></span>
+                        </div>
+                        {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
+                            <input type="text" class="form-control form-control-sm border-left-0" id="buscarPedido" placeholder="Buscar por cliente o CI/NIT..." value="{{ q }}">
+                        {% else %}
+                            <input type="text" class="form-control form-control-sm border-left-0" id="buscarPedido" placeholder="Buscar cliente, CI/NIT o preventista..." value="{{ q }}">
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-2 mb-2 mb-md-0">
+                    <select class="form-control form-control-sm" id="estadoPedido" name="estado">
+                        <option value="" {% if not estado %}selected{% endif %}>Todos los estados</option>
+                        <option value="pendiente" {% if estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                        <option value="vendido" {% if estado == 'vendido' %}selected{% endif %}>Vendido</option>
+                        <option value="no_entregado" {% if estado == 'no_entregado' %}selected{% endif %}>No entregado</option>
+                        <option value="anulado" {% if estado == 'anulado' %}selected{% endif %}>Anulado</option>
+                    </select>
+                </div>
+                {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
+                    <div class="col-md-2 mb-2 mb-md-0">
+                        <select class="form-control form-control-sm" id="rolPedido" name="rol">
+                            <option value="" {% if not rol_usuario %}selected{% endif %}>Todos los roles</option>
+                            <option value="administrador" {% if rol_usuario == 'administrador' %}selected{% endif %}>Administrador</option>
+                            <option value="supervisor" {% if rol_usuario == 'supervisor' %}selected{% endif %}>Supervisor</option>
+                            <option value="preventista" {% if rol_usuario == 'preventista' %}selected{% endif %}>Preventista</option>
+                            <option value="repartidor" {% if rol_usuario == 'repartidor' %}selected{% endif %}>Repartidor</option>
+                        </select>
+                    </div>
+                {% else %}
+                    <div class="col-md-2 mb-2 mb-md-0">
+                        <select class="form-control form-control-sm" id="preventistaPedido" name="preventista_id">
+                            <option value="" {% if not preventista_id %}selected{% endif %}>Todos los preventistas</option>
+                            {% for prev_id, prev_nombre, prev_apellido in preventistas_asignados %}
+                                <option value="{{ prev_id }}" {% if preventista_id|stringformat:"s" == prev_id|stringformat:"s" %}selected{% endif %}>
+                                    {{ prev_nombre }} {% if prev_apellido %}{{ prev_apellido }}{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+                <div class="col-md-2 mb-2 mb-md-0">
+                    <div class="date-input-wrap">
+                        <input type="date" class="form-control form-control-sm js-date-hint-input" id="fechaDesdePedido" name="fecha_desde" value="{{ fecha_desde }}" title="Fecha entrega desde" autocomplete="off">
+                        <span class="date-input-hint">dd/mm/aaaa</span>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-2 mb-md-0">
+                    <div class="date-input-wrap">
+                        <input type="date" class="form-control form-control-sm js-date-hint-input" id="fechaHastaPedido" name="fecha_hasta" value="{{ fecha_hasta }}" title="Fecha entrega hasta" autocomplete="off">
+                        <span class="date-input-hint">dd/mm/aaaa</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-tabla">
+        <div class="table-responsive">
+            <table class="table table-sm tabla-pedidos mb-0" id="tablaPedidos">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">#</th>
+                        <th style="width: 28%;">Cliente</th>
+                        <th style="width: 18%;">Preventista</th>
+                        <th style="width: 12%">Fecha pedido</th>
+                        <th style="width: 12%">Fecha entrega</th>
+                        <th style="width: 12%">Fecha vendido</th>
+                        <th style="width: 10%;">Total Bruto</th>
+                        <th style="width: 10%;">Total Real</th>
+                        <th style="width: 10%;">Precio ajustado</th>
+                        <th style="width: 10%;" class="text-center">Estado</th>
+                        <th style="width: 12%;" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pedidos %}
+                    <tr>
+                        <td class="font-weight-bold">{{ p.id }}</td>
+                        <td>
+                            <div class="font-weight-bold">{{ p.cliente.nombres }}{% if p.cliente.apellidos %} {{ p.cliente.apellidos }}{% endif %}</div>
+                            {% if p.cliente.ci_nit %}<small class="text-muted">CI/NIT: {{ p.cliente.ci_nit }}</small>{% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ p.preventista.get_full_name|default:p.preventista.username }}</small>
+                        </td>
+                        <td><small class="text-muted">{{ p.fecha_pedido_display }}</small></td>
+                        <td><small class="text-muted">{{ p.fecha_entrega_display }}</small></td>
+                        <td><small class="text-muted">{{ p.fecha_vendido_display }}</small></td>
+                        <td class="font-weight-bold">Bs {{ p.total|floatformat:2 }}</td>
+                        <td class="font-weight-bold">Bs {{ p.total_neto|floatformat:2 }}</td>
+                        <td class="text-center">
+                            {% if p.tiene_precio_ajustado %}
+                                <span class="badge badge-success"><i class="fas fa-check"></i> Sí</span>
+                            {% else %}
+                                <span class="badge badge-secondary"><i class="fas fa-times"></i> No</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if p.estado == 'anulado' %}
+                            <span class="badge-estado badge-estado-anulado"><i class="fas fa-ban"></i> Anulado</span>
+                            {% elif p.estado == 'no_entregado' %}
+                            <span class="badge-estado badge-estado-anulado"><i class="fas fa-store-slash"></i> No entregado</span>
+                            {% elif p.estado == 'vendido' %}
+                            <span class="badge-estado badge-estado-vendido"><i class="fas fa-check-circle"></i> Vendido</span>
+                            {% else %}
+                            <span class="badge-estado badge-estado-pendiente"><i class="fas fa-clock"></i> Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="acciones-btns">
+                                <button type="button" class="btn btn-info btn-sm btn-ver-pedido" data-pedido-id="{{ p.id }}" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+
+                                {% if p.estado == 'pendiente' %}
+                                    {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
+                                        <button type="button" class="btn btn-warning btn-sm btn-editar-pedido" data-pedido-id="{{ p.id }}" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if not user.is_superuser %}
+                                    {% if user.perfil.rol == 'repartidor' and p.estado == 'pendiente' %}
+                                        <button type="button" class="btn btn-success btn-sm btn-registrar-entrega" data-pedido-id="{{ p.id }}" data-pedido-label="#{{ p.id }}" title="Registrar entrega/devolución">
+                                            <i class="fas fa-truck"></i>
+                                        </button>
+                                    {% elif user.perfil.rol == 'repartidor' and vista_pedidos == 'anteriores' and p.estado != 'pendiente' and p.estado != 'anulado' %}
+                                        <a
+                                            class="btn btn-dark btn-sm"
+                                            href="{% url 'reporte_pedido_ticket' p.id %}"
+                                            title="Ticket térmico"
+                                        >
+                                            <i class="fas fa-receipt"></i>
+                                        </a>
+                                        <a
+                                            class="btn btn-success btn-sm"
+                                            href="{% url 'reporte_pedido_ticket_whatsapp' p.id %}"
+                                            title="Compartir por WhatsApp"
+                                        >
+                                            <i class="fab fa-whatsapp"></i>
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                                    {% if vista_pedidos == 'anteriores' and p.estado != 'pendiente' and p.estado != 'anulado' %}
+                                        <a
+                                            class="btn btn-dark btn-sm"
+                                            href="{% url 'reporte_pedido_ticket' p.id %}"
+                                            title="Ticket térmico"
+                                        >
+                                            <i class="fas fa-receipt"></i>
+                                        </a>
+                                        <a
+                                            class="btn btn-success btn-sm"
+                                            href="{% url 'reporte_pedido_ticket_whatsapp' p.id %}"
+                                            title="Compartir por WhatsApp"
+                                        >
+                                            <i class="fab fa-whatsapp"></i>
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
+                                    <a
+                                        class="btn btn-danger btn-sm"
+                                        href="{% url 'reporte_pedido_pdf' p.id %}"
+                                        target="_blank"
+                                        rel="noopener"
+                                        title="Imprimir PDF"
+                                    >
+                                        <i class="fas fa-file-pdf"></i>
+                                    </a>
+                                {% endif %}
+
+                                {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                                <button type="button" class="btn btn-danger btn-sm btn-anular-pedido" data-pedido-id="{{ p.id }}" data-pedido-label="#{{ p.id }}" title="Anular">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-2"></i>
+                            <p class="text-muted">No hay pedidos registrados</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Controles de paginación -->
+    {% if paginator.num_pages > 1 %}
+    <nav aria-label="Paginación de pedidos" class="mt-3">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&estado={{ estado }}&rol={{ rol_usuario }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}&tab={{ vista_pedidos }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+            {% endif %}
+
+            {% for num in paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?q={{ q }}&estado={{ estado }}&rol={{ rol_usuario }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}&tab={{ vista_pedidos }}&page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&estado={{ estado }}&rol={{ rol_usuario }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}&tab={{ vista_pedidos }}&page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
+        {% include 'pedidos/modals/edita.html' %}
+    {% endif %}
+    {% include 'pedidos/modals/ver.html' %}
+    {% include 'pedidos/modals/anula.html' %}
+    {% include 'pedidos/modals/vendido.html' %}
+    {% include 'pedidos/modals/entrega.html' %}
+
+    {{ clientes_data|json_script:"clientes-data-pedidos" }}
+    {{ productos_data|json_script:"productos-data-pedidos" }}
+    <datalist id="dlProductosPedidos"></datalist>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+{% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
+    <script src="{% static 'js/pedidos/modals/edita.js' %}"></script>
+{% endif %}
+<script src="{% static 'js/pedidos/modals/ver.js' %}"></script>
+<script src="{% static 'js/pedidos/modals/anula.js' %}"></script>
+<script src="{% static 'js/pedidos/modals/vendido.js' %}"></script>
+<script src="{% static 'js/pedidos/modals/entrega.js' %}"></script>
+<script src="{% static 'js/pedidos/pedidos.js' %}?v=20260716"></script>
+{% endblock %}

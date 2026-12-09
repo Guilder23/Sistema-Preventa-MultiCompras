@@ -1,0 +1,213 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block titulo %}Clientes{% endblock %}
+
+{% block estilos_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="{% static 'css/clientes/clientes.css' %}">
+<link rel="stylesheet" href="{% static 'css/clientes/modals/crea.css' %}">
+<link rel="stylesheet" href="{% static 'css/clientes/modals/edita.css' %}">
+<link rel="stylesheet" href="{% static 'css/clientes/modals/elimina.css' %}">
+{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid">
+    <div class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-title"><i class="fas fa-users"></i> Clientes</h1>
+            <p class="page-subtitle text-white-50 opacity-75">Registro y gestión de clientes</p>
+        </div>
+        <button type="button" class="btn btn-nuevo btn-lg shadow-sm" data-toggle="modal" data-target="#modalCrearCliente">
+            <i class="fas fa-plus"></i> Nuevo Cliente
+        </button>
+    </div>
+
+    <div class="card card-filtros">
+        <div class="card-body py-3">
+            <div class="row align-items-center">
+                <div class="col-md-5 mb-2 mb-md-0">
+                    <div class="input-group input-group-sm">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-white border-right-0"><i class="fas fa-search text-muted"></i></span>
+                        </div>
+                        <input type="text" class="form-control form-control-sm border-left-0" id="buscarCliente" placeholder="Buscar por nombre, CI/NIT o teléfono..." value="{{ q }}">
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0">
+                    <select class="form-control form-control-sm" id="estadoCliente" name="estado">
+                        <option value="" {% if not estado %}selected{% endif %}>Todos los estados</option>
+                        <option value="activo" {% if estado == 'activo' %}selected{% endif %}>Activos</option>
+                        <option value="inactivo" {% if estado == 'inactivo' %}selected{% endif %}>Inactivos</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-control form-control-sm" id="vendedorCliente" name="vendedor">
+                        <option value="" {% if not vendedor %}selected{% endif %}>Todos los preventistas</option>
+                        {% for u in vendedores %}
+                            <option value="{{ u.id }}" {% if vendedor == u.id|stringformat:'s' %}selected{% endif %}>
+                                {{ u.get_full_name|default:u.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% comment %} <div class="row align-items-center mt-2">
+                <div class="col-md-12 text-right">
+                    <small class="text-muted">Mostrando {{ clientes|length }} clientes</small>
+                </div>
+            </div> {% endcomment %}
+        </div>
+    </div>
+
+    <div class="card card-tabla">
+        <div class="table-responsive">
+            <table class="table table-sm tabla-clientes mb-0" id="tablaClientes">
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">Cliente</th>
+                        <th style="width: 9%;">CI/NIT</th>
+                        <th style="width: 10%;">Teléfono</th>
+                        <th style="width: 19%;">Dirección</th>
+                        <th style="width: 13%;">Responsable actual</th>
+                        <th style="width: 13%;">Registrado por</th>
+                        <th style="width: 8%;" class="text-center">Estado</th>
+                        <th style="width: 10%;" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in clientes %}
+                    <tr>
+                        <td>
+                            <div class="font-weight-bold">{{ c.nombres }}{% if c.apellidos %} {{ c.apellidos }}{% endif %}</div>
+                            {% if c.latitud and c.longitud %}
+                                <small class="text-muted"><i class="fas fa-location-dot"></i> Ubicación registrada</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ c.ci_nit|default:'—' }}</td>
+                        <td>{{ c.telefono|default:'—' }}</td>
+                        <td><small class="text-muted">{{ c.direccion|default:'—'|truncatechars:70 }}</small></td>
+                        <td>
+                            <div class="small font-weight-bold">
+                                {% if c.preventista_asignado %}
+                                    {{ c.preventista_asignado.get_full_name|default:c.preventista_asignado.username }}
+                                {% else %}
+                                    Sin asignar
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="small">
+                                <strong>
+                                    {% if c.creado_por %}
+                                        {{ c.creado_por.get_full_name|default:c.creado_por.username }}
+                                    {% else %}
+                                        Sistema
+                                    {% endif %}
+                                </strong>
+                            </div>
+                            <div class="small text-muted">
+                                {% if c.creado_por and c.creado_por.perfil %}
+                                    {{ c.creado_por.perfil.get_rol_display }}
+                                {% elif c.creado_por and c.creado_por.is_superuser %}
+                                    Administrador
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            {% if c.activo %}
+                            <span class="badge-estado badge-estado-activo"><i class="fas fa-check-circle"></i> Activo</span>
+                            {% else %}
+                            <span class="badge-estado badge-estado-inactivo"><i class="fas fa-times-circle"></i> Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="acciones-btns">
+                                <button type="button" class="btn btn-info btn-sm btn-ver-cliente" data-cliente-id="{{ c.id }}" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <!-- Boton de historial de Clientes -->
+                                {% comment %} 
+                                <a class="btn btn-primary btn-sm" href="{% url 'historial_pedidos_cliente' c.id %}" title="Historial de pedidos">
+                                    <i class="fas fa-receipt"></i>
+                                </a>
+                                {% endcomment %}
+                                <button type="button" class="btn btn-warning btn-sm btn-editar-cliente" data-cliente-id="{{ c.id }}" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                                <button type="button" class="btn btn-danger btn-sm btn-bloquear-cliente" data-cliente-id="{{ c.id }}" data-cliente-nombre="{{ c.nombres }} {{ c.apellidos }}" title="Bloquear/Activar">
+                                    <i class="fas fa-lock"></i>
+                                </button>
+                                {% if not c.tiene_pedidos %}
+                                <button type="button" class="btn btn-dark btn-sm btn-eliminar-cliente" data-cliente-id="{{ c.id }}" data-cliente-nombre="{{ c.nombres }} {{ c.apellidos }}" title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-2"></i>
+                            <p class="text-muted">No hay clientes registrados</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Controles de paginación -->
+    {% if paginator.num_pages > 1 %}
+    <nav aria-label="Paginación de clientes" class="mt-3">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&estado={{ estado }}&vendedor={{ vendedor }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+            {% endif %}
+
+            {% for num in paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?q={{ q }}&estado={{ estado }}&vendedor={{ vendedor }}&page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?q={{ q }}&estado={{ estado }}&vendedor={{ vendedor }}&page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% include 'clientes/modals/crea.html' %}
+    {% include 'clientes/modals/edita.html' %}
+    {% include 'clientes/modals/ver.html' %}
+    {% include 'clientes/modals/elimina.html' %}
+    {% include 'clientes/modals/eliminar.html' %}
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'js/clientes/modals/crea.js' %}"></script>
+<script src="{% static 'js/clientes/modals/edita.js' %}"></script>
+<script src="{% static 'js/clientes/modals/ver.js' %}"></script>
+<script src="{% static 'js/clientes/modals/elimina.js' %}"></script>
+<script src="{% static 'js/clientes/modals/eliminar.js' %}"></script>
+<script src="{% static 'js/clientes/clientes.js' %}"></script>
+{% endblock %}

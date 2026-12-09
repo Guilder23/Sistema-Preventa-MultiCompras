@@ -1,0 +1,321 @@
+/* ============================================================================
+   REPORTES - Pestañas
+   ============================================================================ */
+
+.reportes-tabs {
+    display: inline-flex;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 999px;
+    background: var(--color-blanco);
+}
+
+.reportes-tab-btn {
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: transparent;
+    color: var(--color-texto-secundario);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+}
+
+.reportes-tab-btn:hover {
+    background: color-mix(in srgb, var(--color-acento), transparent 88%);
+    color: var(--color-acento);
+}
+
+.reportes-tab-btn.active {
+    background: var(--color-acento);
+    color: var(--color-blanco);
+}
+
+/* ============================================================================
+   REPORTES - Cards y filtros
+   ============================================================================ */
+
+.report-card {
+    position: relative;
+    display: flex;
+    gap: 0.85rem;
+    align-items: center;
+    padding: 1rem 1.1rem;
+    background: var(--color-blanco);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-lg);
+    box-shadow: var(--sombra);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+}
+
+.report-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 6px;
+    height: 100%;
+    background: var(--color-acento);
+}
+
+.report-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-hover);
+}
+
+.report-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-acento-soft);
+    color: var(--color-acento);
+    border: 1px solid var(--color-borde-acento);
+    font-size: 1.1rem;
+}
+
+.report-card-body {
+    flex: 1;
+}
+
+.report-card-label {
+    color: var(--color-texto-secundario);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.report-card-value {
+    color: var(--color-texto);
+    font-weight: 800;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    margin-top: 0.15rem;
+}
+
+.report-card-sub {
+    color: var(--color-texto-secundario);
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+}
+
+.report-card--success::before {
+    background: var(--color-exito);
+}
+
+.report-card--success .report-card-icon {
+    background: rgba(22, 163, 74, 0.12);
+    color: var(--color-exito);
+    border-color: rgba(22, 163, 74, 0.35);
+}
+
+.report-card--warning::before {
+    background: var(--color-advertencia);
+}
+
+.report-card--warning .report-card-icon {
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--color-advertencia);
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+.report-card--danger::before {
+    background: var(--color-peligro);
+}
+
+.report-card--danger .report-card-icon {
+    background: rgba(220, 38, 38, 0.12);
+    color: var(--color-peligro);
+    border-color: rgba(220, 38, 38, 0.35);
+}
+
+.report-card--primary::before {
+    background: var(--color-acento);
+}
+
+.report-card--primary .report-card-icon {
+    background: var(--color-acento-soft);
+    color: var(--color-acento);
+    border-color: var(--color-borde-acento);
+}
+
+@media (max-width: 768px) {
+    .reportes-tabs {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x;
+        scrollbar-width: thin;
+    }
+
+    .reportes-tabs::-webkit-scrollbar {
+        height: 5px;
+    }
+
+    .reportes-tabs::-webkit-scrollbar-thumb {
+        border-radius: 5px;
+        background: var(--color-borde);
+    }
+
+    .reportes-tab-btn {
+        white-space: nowrap;
+    }
+
+    .report-card {
+        padding: 0.9rem 0.9rem;
+    }
+
+    .report-card-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+    }
+
+    .report-card-value {
+        font-size: 1.45rem;
+    }
+}
+
+.tabla-reportes-compacta th,
+.tabla-reportes-compacta td {
+    padding: 0.45rem 0.5rem;
+    font-size: 0.84rem;
+    white-space: nowrap;
+}
+
+.tabla-reportes-compacta th {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.tabla-reportes-compacta .btn.btn-sm {
+    padding: 0.2rem 0.45rem;
+}
+
+.reportes-filtros-grid {
+    display: grid;
+    /* Forzar una sola fila en pantallas amplias: 10 columnas compactas */
+    grid-template-columns: repeat(10, minmax(110px, 1fr));
+    gap: 0.35rem 0.45rem;
+    align-items: end;
+    column-gap: 0.45rem;
+    row-gap: 0.25rem;
+}
+
+/* Variante para General: Buscador ancho + 5 filtros + PDF */
+.reportes-filtros-grid--general {
+    grid-template-columns: 2.5fr 1fr 1.2fr 1fr 1fr auto;
+}
+
+/* Variante para Despacho: Buscador ancho + 4 filtros específicos + Repartidor + PDF */
+.reportes-filtros-grid--despacho {
+    grid-template-columns: 2.5fr 1fr 1fr 1fr 1fr auto;
+}
+
+/* Variante para Devoluciones: Buscador ancho + Repartidor + Desde + Hasta + PDF */
+.reportes-filtros-grid--devoluciones {
+    grid-template-columns: 2.5fr 1fr 1fr 1fr auto;
+}
+
+.filtro-item label {
+    margin-bottom: 0.2rem;
+    font-size: 0.74rem;
+}
+
+.filtro-item .form-control {
+    height: 30px;
+    padding-top: 0.12rem;
+    padding-bottom: 0.12rem;
+    font-size: 0.85rem;
+}
+
+.btn-icon-only {
+    width: 38px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.filtro-item--pdf {
+    display: flex;
+    flex-direction: column;
+}
+
+.estado-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 0.12rem 0.5rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.estado-badge--pendiente {
+    color: #b26d00;
+    background: #fff7df;
+    border-color: #ffe19a;
+}
+
+.estado-badge--vendido,
+.estado-badge--entregado_completo {
+    color: #0f7a39;
+    background: #e8f7ee;
+    border-color: #9eddba;
+}
+
+.estado-badge--entregado_parcial {
+    color: #005f9f;
+    background: #e8f2fb;
+    border-color: #9bc7ef;
+}
+
+.estado-badge--no_entregado {
+    color: #b42318;
+    background: #ffecea;
+    border-color: #ffb4ad;
+}
+
+.estado-badge--anulado {
+    color: #6b7280;
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+
+@media (max-width: 1200px) {
+    .reportes-filtros-grid,
+    .reportes-filtros-grid--general,
+    .reportes-filtros-grid--despacho,
+    .reportes-filtros-grid--devoluciones {
+        grid-template-columns: repeat(3, minmax(140px, 1fr)) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .reportes-filtros-grid,
+    .reportes-filtros-grid--general,
+    .reportes-filtros-grid--despacho,
+    .reportes-filtros-grid--devoluciones {
+        grid-template-columns: repeat(2, minmax(120px, 1fr)) !important;
+        row-gap: 0.8rem !important;
+    }
+}

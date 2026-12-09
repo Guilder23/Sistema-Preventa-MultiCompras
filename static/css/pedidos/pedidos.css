@@ -1,0 +1,155 @@
+/* Pedidos - estilos mínimos */
+
+#pedidosPage .date-input-wrap {
+    position: relative;
+    width: 100%;
+}
+
+#pedidosPage .date-input-hint {
+    display: none;
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    pointer-events: none;
+    font-size: 0.95rem;
+    line-height: 1;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+#pedidosPage .date-input-wrap.has-value .date-input-hint {
+    display: none;
+}
+
+#pedidosPage .date-input-wrap:not(.has-value) .date-input-hint {
+    display: inline-block;
+}
+
+#pedidosPage .date-input-wrap .form-control {
+    position: relative;
+    z-index: 1;
+    background-color: transparent;
+}
+
+#pedidosPage .date-input-wrap .form-control:focus {
+    background-color: #fff;
+}
+
+#pedidosPage .date-input-wrap .form-control:not(:focus) {
+    color: #212529;
+}
+
+@media (min-width: 769px) {
+    #pedidosPage .date-input-hint {
+        display: none !important;
+    }
+
+    #pedidosPage .date-input-wrap .form-control {
+        background-color: #fff;
+    }
+}
+
+@media (max-width: 768px) {
+    #pedidosPage .date-input-wrap {
+        display: block;
+    }
+
+    #pedidosPage .date-input-hint {
+        left: 0.6rem;
+        font-size: 0.88rem;
+        max-width: calc(100% - 1.2rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #pedidosPage .date-input-wrap .form-control {
+        background-color: transparent;
+    }
+
+    #pedidosPage .date-input-wrap .form-control::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    #pedidosPage .date-input-wrap .form-control:focus::-webkit-datetime-edit {
+        color: #212529;
+    }
+}
+
+.tabla-pedidos td {
+    vertical-align: middle;
+}
+
+.pedido-tabs {
+    display: inline-flex;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 999px;
+    background: var(--color-blanco);
+}
+
+.pedido-tab-btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: transparent;
+    color: var(--color-texto-secundario);
+    transition: all 0.2s ease;
+}
+
+.pedido-tab-btn:hover {
+    background: color-mix(in srgb, var(--color-acento), transparent 88%);
+    color: var(--color-acento);
+}
+
+.pedido-tab-btn.active {
+    background: var(--color-acento);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Badges de estado (pendiente/vendido/anulado) */
+.badge-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    border-radius: 0.45rem;
+    border: 1px solid;
+}
+
+.badge-estado i {
+    font-size: 0.68rem;
+}
+
+.badge-estado-pendiente {
+    color: var(--color-advertencia);
+    border-color: currentColor;
+    background-color: transparent;
+    border-color: color-mix(in srgb, var(--color-advertencia), transparent 55%);
+    background-color: color-mix(in srgb, var(--color-advertencia), transparent 90%);
+}
+
+.badge-estado-vendido {
+    color: var(--color-exito);
+    border-color: currentColor;
+    background-color: transparent;
+    border-color: color-mix(in srgb, var(--color-exito), transparent 55%);
+    background-color: color-mix(in srgb, var(--color-exito), transparent 90%);
+}
+
+.badge-estado-anulado {
+    color: var(--color-peligro);
+    border-color: currentColor;
+    background-color: transparent;
+    border-color: color-mix(in srgb, var(--color-peligro), transparent 55%);
+    background-color: color-mix(in srgb, var(--color-peligro), transparent 90%);
+}
