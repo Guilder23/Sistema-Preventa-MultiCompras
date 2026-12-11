@@ -1,0 +1,194 @@
+#editarPedidoPage .pedido-items-table {
+    min-width: 680px;
+}
+
+#editarPedidoPage .pedido-items-table th {
+    white-space: nowrap;
+}
+
+#editarPedidoPage .item-producto-buscar {
+    min-width: 150px;
+}
+
+#editarPedidoPage .item-precio,
+#editarPedidoPage .item-subtotal,
+#editarPedidoPage .item-stock {
+    background: #f8fafc;
+    font-variant-numeric: tabular-nums;
+}
+
+#editarPedidoPage .item-cantidad {
+    min-width: 55px;
+    text-align: center;
+}
+
+#editarPedidoPage .pedido-ajuste-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 105px;
+}
+
+#editarPedidoPage .pedido-ajuste-controls label {
+    white-space: nowrap;
+}
+
+#editarPedidoPage .pedido-ajuste-controls .item-precio-manual {
+    min-width: 95px;
+}
+
+#editarPedidoPage .pedido-editar-acciones {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#editarPedidoPage .pedido-carrito-footer {
+    flex-wrap: wrap;
+}
+
+#editarPedidoPage .pedido-catalogo-panel {
+    height: 520px;
+    max-height: calc(100vh - 270px);
+}
+
+#editarPedidoPage .pedido-productos-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#editarPedidoPage .pedido-catalogo-heading,
+#editarPedidoPage .pedido-total-bar,
+#editarPedidoPage .pedido-items-table thead th {
+    background: var(--color-secundario) !important;
+}
+
+#editarPedidoPage .ac-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.ac-dropdown-floating {
+    position: fixed;
+    z-index: 2060;
+    max-height: 300px;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+
+.ac-dropdown-floating .ac-item {
+    width: 100%;
+    padding: 8px 10px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    text-align: left;
+}
+
+.ac-dropdown-floating .ac-item:hover,
+.ac-dropdown-floating .ac-item.active {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.ac-dropdown-floating .ac-empty {
+    padding: 8px 10px;
+    color: #6c757d;
+}
+
+@media (max-width: 991.98px) {
+    #editarPedidoPage .pedido-catalogo-panel {
+        max-height: 520px;
+    }
+}
+
+@media (max-width: 768px) {
+    #editarPedidoPage .pedido-items-table {
+        min-width: 0;
+    }
+
+    #editarPedidoPage .col-stock,
+    #editarPedidoPage .col-precio {
+        display: none;
+    }
+
+    #editarPedidoPage .pedido-items-table thead {
+        display: none;
+    }
+
+    #editarPedidoPage .pedido-items-table tbody tr {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    #editarPedidoPage .pedido-items-table tbody td {
+        min-width: 0;
+        padding: 0.25rem;
+        border-top: 0;
+    }
+
+    #editarPedidoPage .pedido-items-table tbody td:nth-child(1) {
+        flex: 1 1 auto;
+    }
+
+    #editarPedidoPage .pedido-items-table tbody td:nth-child(4) {
+        flex: 0 0 48px;
+    }
+
+    #editarPedidoPage .pedido-items-table tbody td:nth-child(5) {
+        flex: 0 0 68px;
+    }
+
+    #editarPedidoPage .pedido-items-table tbody td:nth-child(6) {
+        flex: 1 1 90px;
+    }
+
+    #editarPedidoPage .pedido-items-table tbody td:nth-child(7) {
+        flex: 0 0 30px;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    #editarPedidoPage .item-producto-buscar {
+        min-width: 0;
+        width: 100%;
+    }
+
+    #editarPedidoPage .item-cantidad {
+        min-width: 0;
+        width: 42px;
+        padding: 0.25rem;
+    }
+
+    #editarPedidoPage .item-subtotal {
+        height: 30px;
+        padding: 0.25rem;
+        font-size: 0.75rem;
+    }
+
+    #editarPedidoPage .pedido-ajuste-controls {
+        min-width: 0;
+    }
+
+    #editarPedidoPage .pedido-ajuste-controls .form-control {
+        min-width: 0;
+        padding: 0.25rem;
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    #editarPedidoPage .pedido-productos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #editarPedidoPage .pedido-editar-acciones {
+        width: 100%;
+    }
+
+    #editarPedidoPage .pedido-editar-acciones .btn {
+        flex: 1;
+    }
+}

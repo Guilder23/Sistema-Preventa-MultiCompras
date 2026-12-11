@@ -153,3 +153,408 @@
     border-color: color-mix(in srgb, var(--color-peligro), transparent 55%);
     background-color: color-mix(in srgb, var(--color-peligro), transparent 90%);
 }
+
+/* Creación y edición de pedidos */
+.pedido-datos-card {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: var(--sombra);
+    margin-bottom: 1rem;
+}
+
+.pedido-datos-card .card-body {
+    padding: 1.15rem 1.3rem;
+}
+
+.pedido-seccion-titulo {
+    color: var(--color-texto);
+    font-weight: 700;
+    margin: 0 0 1rem;
+}
+
+.pedido-seccion-titulo i {
+    color: var(--color-acento);
+    margin-right: 0.35rem;
+}
+
+.pedido-cliente-seleccionado {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+    padding: 0.28rem 0.55rem;
+    border-radius: 999px;
+    background: #eaf5ee;
+    color: #236a3d;
+    font-size: 0.76rem;
+    line-height: 1.25;
+}
+
+.pedido-cliente-seleccionado[hidden] {
+    display: none;
+}
+
+.pedido-cliente-seleccionado > span {
+    white-space: nowrap;
+}
+
+.pedido-cliente-seleccionado > strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.pedido-cliente-seleccionado .btn {
+    padding: 0 0.2rem;
+    color: #236a3d;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.pedido-workspace {
+    align-items: stretch;
+}
+
+.pedido-carrito-col,
+.pedido-catalogo-col {
+    margin-bottom: 1rem;
+}
+
+.pedido-panel {
+    height: 100%;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: var(--sombra);
+    overflow: hidden;
+}
+
+.pedido-panel-heading {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+}
+
+.pedido-panel-heading h5,
+.pedido-panel-heading h6 {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 700;
+}
+
+.pedido-carrito-heading {
+    background: var(--color-acento);
+    color: #fff;
+}
+
+.pedido-carrito-heading small {
+    display: block;
+    margin-top: 0.18rem;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.pedido-carrito-heading .btn {
+    color: var(--color-secundario);
+    border: 0;
+    font-weight: 600;
+}
+
+.pedido-catalogo-heading {
+    background: #283044;
+    color: #fff;
+    justify-content: center;
+    text-transform: uppercase;
+}
+
+.pedido-catalogo-panel {
+    display: flex;
+    flex-direction: column;
+    height: 520px;
+    max-height: calc(100vh - 270px);
+    min-height: 300px;
+}
+
+.pedido-panel .card-body {
+    padding: 0.85rem;
+}
+
+.pedido-catalogo-panel > .card-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.pedido-items-table {
+    min-width: 560px;
+}
+
+.pedido-items-table thead th {
+    background: #283044 !important;
+    color: #fff !important;
+    border: 0;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pedido-items-table td {
+    vertical-align: middle;
+}
+
+.pedido-items-table .item-producto-buscar {
+    min-width: 150px;
+}
+
+.pedido-items-table .item-stock,
+.pedido-items-table .item-precio,
+.pedido-items-table .item-subtotal {
+    background-color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+}
+
+.pedido-items-table .item-cantidad {
+    min-width: 62px;
+    text-align: center;
+}
+
+.pedido-items-table .btn-quitar-item {
+    padding: 0.24rem 0.45rem;
+}
+
+.pedido-carrito-vacio {
+    min-height: 155px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1rem;
+    color: var(--color-texto-secundario);
+    text-align: center;
+}
+
+.pedido-carrito-vacio i {
+    color: #94a3b8;
+    font-size: 1.65rem;
+}
+
+.pedido-total-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.7rem 1rem;
+    background: #283044;
+    color: #fff;
+    font-weight: 700;
+}
+
+.pedido-total-bar strong {
+    min-width: 115px;
+    text-align: right;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pedido-carrito-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+}
+
+.pedido-catalogo-busqueda {
+    flex: 0 0 auto;
+    margin-bottom: 0.8rem;
+}
+
+.pedido-catalogo-busqueda .input-group-text {
+    background: #f8fafc;
+    color: var(--color-texto-secundario);
+}
+
+.pedido-productos-grid {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 0.5rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.1rem 0.2rem 0.35rem;
+}
+
+.pedido-producto-card {
+    position: relative;
+    min-width: 0;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.4rem;
+    background: #fff;
+    border: 1px solid #e8edf2;
+    border-radius: 10px;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.07);
+    color: var(--color-texto);
+    text-align: left;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.pedido-producto-card:not(:disabled):hover,
+.pedido-producto-card:not(:disabled):focus-visible {
+    border-color: var(--color-acento);
+    box-shadow: var(--sombra-hover);
+    outline: 0;
+    transform: translateY(-2px);
+}
+
+.pedido-producto-card:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.pedido-producto-imagen {
+    position: relative;
+    width: 100%;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.3rem;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #94a3b8;
+}
+
+.pedido-producto-imagen > i {
+    font-size: 2rem;
+}
+
+.pedido-producto-imagen img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #fff;
+}
+
+.pedido-producto-nombre {
+    width: 100%;
+    min-height: 2.35em;
+    overflow: hidden;
+    color: #334155;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.pedido-producto-precio,
+.pedido-producto-stock {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.22rem;
+    padding: 0.15rem 0.35rem;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.pedido-producto-precio {
+    background: #e8f4dc;
+    color: #3b6b18;
+}
+
+.pedido-producto-stock {
+    background: #eaf5ee;
+    color: #23804a;
+}
+
+.pedido-producto-stock.agotado {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.pedido-producto-agregar {
+    position: absolute;
+    top: 0.42rem;
+    right: 0.42rem;
+    width: 23px;
+    height: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-acento);
+    color: #fff;
+    font-size: 0.66rem;
+}
+
+.pedido-producto-card:disabled .pedido-producto-agregar {
+    background: #94a3b8;
+}
+
+.pedido-catalogo-vacio {
+    padding: 1.5rem 0.75rem;
+    color: var(--color-texto-secundario);
+    text-align: center;
+}
+
+@media (max-width: 991.98px) {
+    .pedido-productos-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pedido-catalogo-panel {
+        max-height: 520px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .pedido-datos-card .card-body {
+        padding: 0.9rem;
+    }
+
+    .pedido-panel-heading {
+        padding: 0.65rem 0.75rem;
+    }
+
+    .pedido-panel .card-body {
+        padding: 0.6rem;
+    }
+
+    .pedido-productos-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.35rem;
+    }
+
+    .pedido-producto-card {
+        min-height: 140px;
+        padding: 0.32rem;
+    }
+
+    .pedido-producto-imagen {
+        height: 56px;
+    }
+
+    .pedido-carrito-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .pedido-carrito-footer .btn {
+        width: 100%;
+    }
+}

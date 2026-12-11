@@ -1,0 +1,192 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block titulo %}Editar Pedido #{{ pedido.id }}{% endblock %}
+
+{% block estilos_extra %}
+<link rel="stylesheet" href="{% static 'css/pedidos/pedidos.css' %}?v=20261211">
+<link rel="stylesheet" href="{% static 'css/pedidos/editar.css' %}?v=20261211b">
+{% endblock %}
+
+{% block contenido %}
+<div class="container-fluid" id="editarPedidoPage">
+    <div class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-title"><i class="fas fa-edit"></i> Editar Pedido #{{ pedido.id }}</h1>
+            <p class="page-subtitle">Actualiza el detalle y los datos de entrega</p>
+        </div>
+        <a href="{% url 'listar_pedidos' %}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-arrow-left"></i> Volver a Pedidos
+        </a>
+    </div>
+
+    <form id="formEditarPedido" method="post" action="{% url 'editar_pedido' pedido.id %}">
+        {% csrf_token %}
+        <input type="hidden" id="editarPedidoId" value="{{ pedido.id }}">
+        <div class="card pedido-datos-card pedido-editar-datos-card">
+            <div class="card-body">
+                <h5 class="pedido-seccion-titulo"><i class="fas fa-clipboard-list"></i> Datos del pedido</h5>
+                <div class="row align-items-end">
+                    <div class="col-lg-5">
+                        <div class="form-group mb-lg-0">
+                            <label>Cliente</label>
+                            <div class="pedido-cliente-seleccionado">
+                                <span><i class="fas fa-user-check" aria-hidden="true"></i> Cliente:</span>
+                                <strong>{{ pedido_data.cliente }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="form-group mb-lg-0">
+                            <label for="editarPedidoObs">Observación</label>
+                            <input type="text" class="form-control" name="observacion" id="editarPedidoObs" value="{{ pedido_data.observacion }}" placeholder="Opcional">
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="form-group mb-0">
+                            <label for="editarPedidoFechaEntrega">Fecha de entrega estimada <span class="text-danger">*</span></label>
+                            <input
+                                type="date"
+                                class="form-control"
+                                name="fecha_entrega_estimada"
+                                id="editarPedidoFechaEntrega"
+                                value="{{ pedido_data.fecha_entrega_estimada }}"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
+                <small class="text-muted">La fecha de entrega no puede ser menor a hoy.</small>
+            </div>
+        </div>
+
+        <div class="alert alert-danger d-none" id="pedidoEditarError" role="alert"></div>
+
+        <div class="row pedido-workspace pedido-editar-workspace">
+            <div class="col-lg-7 pedido-carrito-col">
+                <section class="card pedido-panel pedido-carrito-panel">
+                    <div class="pedido-panel-heading pedido-carrito-heading">
+                        <div>
+                            <h5><i class="fas fa-shopping-cart"></i> Items en pedido</h5>
+                            <small><span id="pedidoEditarCantidadItems">0</span> productos seleccionados</small>
+                        </div>
+                        <button type="button" class="btn btn-light btn-sm" id="btnAgregarItemEditar">
+                            <i class="fas fa-plus"></i> Añadir línea
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm pedido-items-table mb-0" id="tablaItemsPedidoEditar">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 27%;">Producto</th>
+                                        <th style="width: 8%;" class="col-stock">Stock</th>
+                                        <th style="width: 10%;" class="col-precio">Precio</th>
+                                        <th style="width: 10%;">Cant.</th>
+                                        <th style="width: 12%;">Importe</th>
+                                        <th style="width: 23%;">Ajuste</th>
+                                        <th style="width: 10%;" class="text-center">Quitar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itemsPedidoEditarBody"></tbody>
+                            </table>
+                            <div class="pedido-carrito-vacio d-none" id="pedidoEditarCarritoVacio">
+                                <i class="fas fa-cart-plus"></i>
+                                <span>Elige productos del catálogo para completar el pedido.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pedido-total-bar">
+                        <span>TOTAL</span>
+                        <strong>Bs <span id="pedidoEditarTotal">0.00</span></strong>
+                    </div>
+                    <div class="pedido-carrito-footer">
+                        <small class="text-muted">Los ajustes de precio se aplican solo a este pedido.</small>
+                        <div class="pedido-editar-acciones">
+                            <a href="{% url 'listar_pedidos' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar cambios
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-5 pedido-catalogo-col">
+                <section class="card pedido-panel pedido-catalogo-panel">
+                    <div class="pedido-panel-heading pedido-catalogo-heading">
+                        <h5><i class="fas fa-boxes-stacked"></i> Productos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="input-group pedido-catalogo-busqueda">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            </div>
+                            <input type="search" class="form-control" id="editarPedidoBuscarProducto" placeholder="Busca un producto..." autocomplete="off">
+                        </div>
+                        <div class="pedido-productos-grid" id="editarPedidoProductosCatalogo" aria-live="polite"></div>
+                        <div class="pedido-catalogo-vacio d-none" id="editarPedidoCatalogoSinResultados">No se encontraron productos.</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <template id="tplItemPedidoEditar">
+            <tr>
+                <td>
+                    <input type="hidden" class="item-producto-id" name="producto_id[]" required>
+                    <input
+                        type="text"
+                        class="form-control form-control-sm item-producto-buscar"
+                        placeholder="Buscar producto..."
+                        list="dlProductosPedidos"
+                        autocomplete="off"
+                        required
+                    >
+                </td>
+                <td class="col-stock">
+                    <input type="text" class="form-control form-control-sm item-stock" value="0" readonly>
+                </td>
+                <td class="col-precio">
+                    <input type="text" class="form-control form-control-sm item-precio" value="0.00" readonly>
+                </td>
+                <td>
+                    <input type="number" min="1" class="form-control form-control-sm item-cantidad" name="cantidad[]" value="1" required>
+                </td>
+                <td>
+                    <input type="text" class="form-control form-control-sm item-subtotal" value="0.00" readonly>
+                </td>
+                <td>
+                    {% if es_administrador %}
+                        <div class="pedido-ajuste-controls">
+                            <label class="mb-0 small text-muted">
+                                <input type="hidden" class="item-aplicar-ajuste-valor" name="aplicar_ajuste[]" value="0">
+                                <input type="checkbox" class="item-aplicar-ajuste" value="1">
+                                <span class="ml-1">Aplicar precio</span>
+                            </label>
+                            <input type="number" min="0" step="0.01" class="form-control form-control-sm item-precio-manual" name="precio_manual[]" placeholder="Precio final">
+                        </div>
+                    {% else %}
+                        <small class="text-muted">Solo administrador</small>
+                    {% endif %}
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-outline-danger btn-sm btn-quitar-item" title="Quitar" aria-label="Quitar producto">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        </template>
+    </form>
+
+    {{ pedido_data|json_script:"pedido-editar-data" }}
+    {{ productos_data|json_script:"productos-data-pedidos" }}
+    <datalist id="dlProductosPedidos"></datalist>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{% static 'js/pedidos/editar.js' %}?v=20261211"></script>
+{% endblock %}

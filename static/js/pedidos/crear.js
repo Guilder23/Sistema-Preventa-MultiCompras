@@ -13,6 +13,16 @@
         }
     }
 
+    function mostrarClienteSeleccionado(cliente) {
+        const badge = document.getElementById('pedidoClienteSeleccionado');
+        const nombre = document.getElementById('pedidoClienteSeleccionadoNombre');
+        const input = document.getElementById('pedidoClienteBuscar');
+        if (!badge || !nombre) return;
+        nombre.textContent = cliente?.label || '';
+        badge.hidden = !cliente;
+        if (input) input.hidden = Boolean(cliente);
+    }
+
     function ensureAutocompleteStyles() {
         // no-op: estilos en css
     }
@@ -262,6 +272,74 @@
         });
         const totalEl = document.getElementById('pedidoTotal');
         if (totalEl) totalEl.textContent = total.toFixed(2);
+        actualizarEstadoCarrito();
+    }
+
+    function actualizarEstadoCarrito() {
+        const rows = Array.from(document.querySelectorAll('#itemsPedidoBody tr'));
+        const selectedCount = rows.filter((tr) => (tr.querySelector('.item-producto-id')?.value || '').trim()).length;
+        const countEl = document.getElementById('pedidoCantidadItems');
+        const emptyEl = document.getElementById('pedidoCarritoVacio');
+        const tableEl = document.getElementById('tablaItemsPedido');
+        if (countEl) countEl.textContent = String(selectedCount);
+        if (emptyEl) emptyEl.classList.toggle('d-none', rows.length > 0);
+        if (tableEl) tableEl.classList.toggle('d-none', rows.length === 0);
+    }
+
+    function renderCatalogoProductos() {
+        const grid = document.getElementById('pedidoProductosCatalogo');
+        const search = document.getElementById('pedidoBuscarProducto');
+        const empty = document.getElementById('pedidoCatalogoSinResultados');
+        if (!grid) return;
+
+        const term = normalizeText(search?.value);
+        const productos = (window.__pedidosProductosData || []).filter((producto) =>
+            normalizeText(producto.label).includes(term)
+        );
+        grid.innerHTML = '';
+        productos.forEach((producto) => {
+            const stock = parseInt(producto.stock || '0', 10) || 0;
+            const precio = parsePrecio(producto.precio);
+            const disponible = stock > 0 && precio > 0;
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'pedido-producto-card';
+            card.disabled = !disponible;
+            card.dataset.productoId = String(producto.id);
+            card.setAttribute('aria-label', `${producto.label}, Bs ${precio.toFixed(2)}, stock ${stock}${disponible ? ', añadir al pedido' : ', no disponible'}`);
+
+            const imageWrap = document.createElement('span');
+            imageWrap.className = 'pedido-producto-imagen';
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-box-open';
+            imageWrap.appendChild(icon);
+            if (producto.foto) {
+                const image = document.createElement('img');
+                image.src = producto.foto;
+                image.alt = '';
+                image.loading = 'lazy';
+                image.addEventListener('error', () => image.remove(), { once: true });
+                imageWrap.appendChild(image);
+            }
+
+            const name = document.createElement('span');
+            name.className = 'pedido-producto-nombre';
+            name.textContent = producto.label;
+            const price = document.createElement('span');
+            price.className = 'pedido-producto-precio';
+            price.textContent = `Bs ${precio.toFixed(2)}`;
+            const stockBadge = document.createElement('span');
+            stockBadge.className = `pedido-producto-stock${disponible ? '' : ' agotado'}`;
+            stockBadge.textContent = disponible ? `Stock: ${stock}` : 'No disponible';
+            const add = document.createElement('span');
+            add.className = 'pedido-producto-agregar';
+            add.innerHTML = '<i class="fas fa-cart-plus" aria-hidden="true"></i>';
+
+            card.append(imageWrap, name, price, stockBadge, add);
+            card.addEventListener('click', () => agregarProductoAlPedido(producto.id));
+            grid.appendChild(card);
+        });
+        if (empty) empty.classList.toggle('d-none', productos.length > 0);
     }
 
     function obtenerIdsProductoSeleccionados(exceptoFila) {
@@ -280,7 +358,7 @@
         return obtenerIdsProductoSeleccionados(exceptoFila).includes(id);
     }
 
-    function agregarFila() {
+    function agregarFila(productoId) {
         const tpl = document.getElementById('tplItemPedido');
         const body = document.getElementById('itemsPedidoBody');
         if (!tpl || !body) return;
@@ -297,7 +375,7 @@
         const prodBuscarEl = last.querySelector('.item-producto-buscar');
         const prodIdEl = last.querySelector('.item-producto-id');
 
-        attachAutocomplete({
+        const autocomplete = attachAutocomplete({
             inputEl: prodBuscarEl,
             hiddenIdEl: prodIdEl,
             items: window.__pedidosProductosData || [],
@@ -317,6 +395,8 @@
                 calcularTotal();
             },
         });
+        const producto = productoId ? window.__pedidosProductosById?.get(String(productoId)) : null;
+        if (producto && autocomplete) autocomplete.pick(producto);
 
         last.querySelector('.item-cantidad')?.addEventListener('input', function () {
             setInlineError('');
@@ -352,6 +432,43 @@
         calcularTotal();
     }
 
+    function agregarProductoAlPedido(productoId) {
+        const producto = window.__pedidosProductosById?.get(String(productoId));
+        if (!producto) return;
+
+        const rows = Array.from(document.querySelectorAll('#itemsPedidoBody tr'));
+        const existing = rows.find((tr) => tr.querySelector('.item-producto-id')?.value === String(productoId));
+        if (existing) {
+            const cantidadEl = existing.querySelector('.item-cantidad');
+            const cantidadActual = parseInt(cantidadEl?.value || '1', 10) || 1;
+            const stock = parseInt(producto.stock || '0', 10) || 0;
+            if (cantidadEl && cantidadActual < stock) {
+                cantidadEl.value = String(cantidadActual + 1);
+                cantidadEl.dispatchEvent(new Event('input', { bubbles: true }));
+            } else {
+                setInlineError(`No hay más stock disponible de "${producto.label}".`);
+            }
+            return;
+        }
+
+        const emptyRow = rows.find((tr) => !(tr.querySelector('.item-producto-id')?.value || '').trim());
+        if (emptyRow) {
+            const input = emptyRow.querySelector('.item-producto-buscar');
+            const result = window.__pedidosProductosData.find((item) => String(item.id) === String(productoId));
+            if (result) {
+                const idInput = emptyRow.querySelector('.item-producto-id');
+                if (idInput) idInput.value = String(result.id);
+                if (input) input.value = result.label;
+                input?.classList.remove('is-invalid');
+                calcularFila(emptyRow);
+                calcularTotal();
+            }
+        } else {
+            agregarFila(productoId);
+        }
+        setInlineError('');
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         ensureAutocompleteStyles();
 
@@ -367,6 +484,8 @@
 
         fillDatalist(document.getElementById('dlClientesPedidos'), clientesData);
         fillDatalist(document.getElementById('dlProductosPedidos'), productosData);
+        renderCatalogoProductos();
+        document.getElementById('pedidoBuscarProducto')?.addEventListener('input', renderCatalogoProductos);
 
         const clienteBuscarEl = document.getElementById('pedidoClienteBuscar');
         const clienteIdEl = document.getElementById('pedidoClienteId');
@@ -375,6 +494,7 @@
             inputEl: clienteBuscarEl,
             hiddenIdEl: clienteIdEl,
             items: clientesData,
+            onPick: mostrarClienteSeleccionado,
         });
 
         syncDateHint(fechaEntregaEl);
@@ -386,7 +506,24 @@
         });
 
         clienteBuscarEl?.addEventListener('input', function () {
+            mostrarClienteSeleccionado(null);
             setInlineError('');
+        });
+
+        clienteBuscarEl?.addEventListener('blur', function () {
+            window.setTimeout(function () {
+                const cliente = clienteIdEl?.value
+                    ? clientesMaps.byId.get(String(clienteIdEl.value))
+                    : null;
+                mostrarClienteSeleccionado(cliente || null);
+            }, 140);
+        });
+
+        document.getElementById('btnCambiarPedidoCliente')?.addEventListener('click', function () {
+            if (clienteBuscarEl) clienteBuscarEl.value = '';
+            if (clienteIdEl) clienteIdEl.value = '';
+            mostrarClienteSeleccionado(null);
+            clienteBuscarEl?.focus();
         });
 
         const btnAdd = document.getElementById('btnAgregarItem');
@@ -396,6 +533,9 @@
         if (form) {
             form.addEventListener('submit', function (e) {
                 const okCliente = acCliente ? acCliente.validateExact() : true;
+                if (okCliente && clienteIdEl?.value) {
+                    mostrarClienteSeleccionado(clientesMaps.byId.get(String(clienteIdEl.value)) || null);
+                }
                 let okProductos = true;
                 let okFecha = true;
                 const errores = [];
@@ -424,7 +564,12 @@
                 }
 
                 let fila = 0;
-                document.querySelectorAll('#itemsPedidoBody tr').forEach((tr) => {
+                const filasPedido = Array.from(document.querySelectorAll('#itemsPedidoBody tr'));
+                if (!filasPedido.some((tr) => (tr.querySelector('.item-producto-id')?.value || '').trim())) {
+                    okProductos = false;
+                    errores.push('Agrega al menos un producto al pedido.');
+                }
+                filasPedido.forEach((tr) => {
                     fila += 1;
                     const buscarEl = tr.querySelector('.item-producto-buscar');
                     const idEl = tr.querySelector('.item-producto-id');
@@ -482,9 +627,7 @@
         }
 
         const body = document.getElementById('itemsPedidoBody');
-        if (form && body && body.children.length === 0) {
-            agregarFila();
-        }
+        actualizarEstadoCarrito();
 
         $('#modalCrearPedido').on('shown.bs.modal', function () {
             const body = document.getElementById('itemsPedidoBody');

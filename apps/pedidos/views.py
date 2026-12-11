@@ -165,6 +165,7 @@ def _construir_datos_pedidos_form(user):
                 "label": label,
                 "precio": str(p.precio_unidad or Decimal('0.00')),
                 "stock": int(getattr(p, 'stock_unidades', 0) or 0),
+                "foto": p.foto.url if p.foto else "",
             }
         )
 
@@ -345,13 +346,8 @@ def listar_pedidos(request):
 
     perfil = getattr(request.user, "perfil", None)
     preventistas_asignados = []
-    
+
     if perfil and perfil.rol == "repartidor":
-        clientes = Cliente.objects.none()
-        productos = Producto.objects.none()
-        clientes_data = []
-        productos_data = []
-        
         # Obtener preventistas asignados a este repartidor
         preventistas_asignados = PerfilUsuario.objects.filter(
             rol="preventista",
@@ -359,12 +355,6 @@ def listar_pedidos(request):
             activo=True,
             usuario__is_active=True,
         ).select_related("usuario").values_list("usuario_id", "usuario__first_name", "usuario__last_name")
-    else:
-        form_data = _construir_datos_pedidos_form(request.user)
-        clientes = form_data['clientes']
-        productos = form_data['productos']
-        clientes_data = form_data['clientes_data']
-        productos_data = form_data['productos_data']
 
     # PAGINACIÓN
     from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
@@ -395,10 +385,6 @@ def listar_pedidos(request):
             "total_pedidos_hoy": total_pedidos_hoy,
             "total_bruto_hoy": total_bruto_hoy,
             "total_real_hoy": total_real_hoy,
-            "clientes": clientes,
-            "productos": productos,
-            "clientes_data": clientes_data,
-            "productos_data": productos_data,
         },
     )
 
@@ -594,15 +580,50 @@ def obtener_pedido(request, id: int):
 
 
 @role_required("administrador", "supervisor", "preventista")
-@require_http_methods(["POST"])
+@require_http_methods(["GET", "POST"])
 def editar_pedido(request, id: int):
     from django.utils.dateparse import parse_date
-    
+
     pedido = get_object_or_404(_pedidos_qs_para_usuario(request.user), id=id)
 
     if pedido.estado != Pedido.ESTADO_PENDIENTE:
         messages.error(request, "Solo puedes editar pedidos pendientes")
         return redirect("listar_pedidos")
+
+    if request.method == "GET":
+        form_data = _construir_datos_pedidos_form(request.user)
+        detalles = [
+            {
+                "producto_id": detalle.producto_id,
+                "cantidad": detalle.cantidad,
+                "precio_ajustado": bool(detalle.precio_ajustado),
+                "precio_manual": str(detalle.precio_unitario or Decimal("0.00")),
+            }
+            for detalle in pedido.detalles.select_related("producto").all()
+        ]
+        return render(
+            request,
+            "pedidos/editar.html",
+            {
+                "pedido": pedido,
+                "pedido_data": {
+                    "id": pedido.id,
+                    "cliente": f"{pedido.cliente.nombres} {pedido.cliente.apellidos or ''}".strip(),
+                    "observacion": pedido.observacion or "",
+                    "fecha_entrega_estimada": (
+                        pedido.fecha_entrega_estimada.isoformat()
+                        if pedido.fecha_entrega_estimada
+                        else ""
+                    ),
+                    "detalles": detalles,
+                },
+                "productos_data": form_data["productos_data"],
+                "es_administrador": (
+                    request.user.is_superuser
+                    or getattr(getattr(request.user, "perfil", None), "rol", None) == "administrador"
+                ),
+            },
+        )
 
     observacion = (request.POST.get("observacion") or "").strip()
     fecha_entrega_estimada_raw = (request.POST.get("fecha_entrega_estimada") or "").strip()
