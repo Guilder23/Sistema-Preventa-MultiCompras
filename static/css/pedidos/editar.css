@@ -181,7 +181,38 @@
 
 @media (max-width: 575.98px) {
     #editarPedidoPage .pedido-productos-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.25rem;
+    }
+
+    #editarPedidoPage .pedido-producto-card {
+        min-height: 118px;
+        padding: 0.22rem;
+    }
+
+    #editarPedidoPage .pedido-producto-imagen {
+        height: 44px;
+        margin-bottom: 0.2rem;
+    }
+
+    #editarPedidoPage .pedido-producto-nombre {
+        min-height: 2.2em;
+        font-size: 0.58rem;
+    }
+
+    #editarPedidoPage .pedido-producto-precio,
+    #editarPedidoPage .pedido-producto-stock {
+        margin-top: 0.14rem;
+        padding: 0.12rem 0.22rem;
+        font-size: 0.52rem;
+    }
+
+    #editarPedidoPage .pedido-producto-agregar {
+        top: 0.2rem;
+        right: 0.2rem;
+        width: 18px;
+        height: 18px;
+        font-size: 0.55rem;
     }
 
     #editarPedidoPage .pedido-editar-acciones {
