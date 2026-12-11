@@ -4,8 +4,7 @@
 {% block titulo %}Pedidos{% endblock %}
 
 {% block estilos_extra %}
-<link rel="stylesheet" href="{% static 'css/pedidos/pedidos.css' %}?v=20260716">
-<link rel="stylesheet" href="{% static 'css/pedidos/modals/edita.css' %}">
+<link rel="stylesheet" href="{% static 'css/pedidos/pedidos.css' %}?v=20261211">
 <link rel="stylesheet" href="{% static 'css/pedidos/modals/ver.css' %}">
 <link rel="stylesheet" href="{% static 'css/pedidos/modals/anula.css' %}">
 {% endblock %}
@@ -161,9 +160,9 @@
 
                                 {% if p.estado == 'pendiente' %}
                                     {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
-                                        <button type="button" class="btn btn-warning btn-sm btn-editar-pedido" data-pedido-id="{{ p.id }}" title="Editar">
+                                        <a href="{% url 'editar_pedido' p.id %}" class="btn btn-warning btn-sm" title="Editar">
                                             <i class="fas fa-edit"></i>
-                                        </button>
+                                        </a>
                                     {% endif %}
                                 {% endif %}
 
@@ -273,27 +272,18 @@
     </nav>
     {% endif %}
 
-    {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
-        {% include 'pedidos/modals/edita.html' %}
-    {% endif %}
     {% include 'pedidos/modals/ver.html' %}
     {% include 'pedidos/modals/anula.html' %}
     {% include 'pedidos/modals/vendido.html' %}
     {% include 'pedidos/modals/entrega.html' %}
 
-    {{ clientes_data|json_script:"clientes-data-pedidos" }}
-    {{ productos_data|json_script:"productos-data-pedidos" }}
-    <datalist id="dlProductosPedidos"></datalist>
 </div>
 {% endblock %}
 
 {% block scripts_extra %}
-{% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'supervisor' or user.perfil.rol == 'preventista' %}
-    <script src="{% static 'js/pedidos/modals/edita.js' %}"></script>
-{% endif %}
 <script src="{% static 'js/pedidos/modals/ver.js' %}"></script>
 <script src="{% static 'js/pedidos/modals/anula.js' %}"></script>
 <script src="{% static 'js/pedidos/modals/vendido.js' %}"></script>
 <script src="{% static 'js/pedidos/modals/entrega.js' %}"></script>
-<script src="{% static 'js/pedidos/pedidos.js' %}?v=20260716"></script>
+<script src="{% static 'js/pedidos/pedidos.js' %}?v=20261211"></script>
 {% endblock %}

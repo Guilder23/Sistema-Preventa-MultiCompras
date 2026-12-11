@@ -4,8 +4,8 @@
 {% block titulo %}Crear Pedido{% endblock %}
 
 {% block estilos_extra %}
-<link rel="stylesheet" href="{% static 'css/pedidos/pedidos.css' %}">
-<link rel="stylesheet" href="{% static 'css/pedidos/crear.css' %}">
+<link rel="stylesheet" href="{% static 'css/pedidos/pedidos.css' %}?v=20261211">
+<link rel="stylesheet" href="{% static 'css/pedidos/crear.css' %}?v=20261211b">
 {% endblock %}
 
 {% block contenido %}
@@ -20,36 +20,43 @@
         </a>
     </div>
 
-    <div class="card card-formulario">
-        <div class="card-body">
-            <form id="formCrearPedido" method="post" action="{% url 'crear_pedido' %}">
-                {% csrf_token %}
-                <div class="alert alert-danger d-none" id="pedidoCrearError" role="alert"></div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Cliente <span class="text-danger">*</span></label>
+    <form id="formCrearPedido" method="post" action="{% url 'crear_pedido' %}">
+        {% csrf_token %}
+        <div class="card pedido-datos-card">
+            <div class="card-body">
+                <h5 class="pedido-seccion-titulo"><i class="fas fa-clipboard-list"></i> Datos del pedido</h5>
+                <div class="row align-items-end">
+                    <div class="col-lg-5">
+                        <div class="form-group mb-lg-0">
+                            <label for="pedidoClienteBuscar">Cliente <span class="text-danger">*</span></label>
                             <input type="hidden" name="cliente_id" id="pedidoClienteId" required>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="pedidoClienteBuscar"
-                                placeholder="Busca cliente por nombre o CI/NIT..."
-                                autocomplete="off"
-                                required
-                            >
+                            <div class="pedido-cliente-control">
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="pedidoClienteBuscar"
+                                    placeholder="Busca cliente por nombre o CI/NIT..."
+                                    autocomplete="off"
+                                    required
+                                >
+                                <div class="pedido-cliente-seleccionado" id="pedidoClienteSeleccionado" hidden aria-live="polite">
+                                    <span><i class="fas fa-user-check" aria-hidden="true"></i> Cliente:</span>
+                                    <strong id="pedidoClienteSeleccionadoNombre"></strong>
+                                    <button type="button" class="btn btn-link btn-sm" id="btnCambiarPedidoCliente">Cambiar</button>
+                                </div>
+                            </div>
                             <datalist id="dlClientesPedidos"></datalist>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Observación</label>
-                            <input type="text" class="form-control" name="observacion" placeholder="Opcional">
+                    <div class="col-lg-4">
+                        <div class="form-group mb-lg-0">
+                            <label for="pedidoObservacion">Observación</label>
+                            <input type="text" class="form-control" name="observacion" id="pedidoObservacion" placeholder="Opcional">
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Fecha de Entrega Estimada <span class="text-danger">*</span></label>
+                    <div class="col-lg-3">
+                        <div class="form-group mb-0">
+                            <label for="pedidoFechaEntrega">Fecha de entrega estimada <span class="text-danger">*</span></label>
                             <div class="date-input-wrap">
                                 <input
                                     type="date"
@@ -60,81 +67,114 @@
                                 >
                                 <span class="date-input-hint">dd/mm/aaaa</span>
                             </div>
-                            <small class="text-muted d-block mt-1">No puede ser una fecha menor a hoy</small>
                         </div>
                     </div>
                 </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="mb-0">Detalle</h6>
-                    <button type="button" class="btn btn-outline-primary btn-sm" id="btnAgregarItem">
-                        <i class="fas fa-cart-plus"></i> Agregar producto al carrito
-                    </button>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-sm" id="tablaItemsPedido">
-                        <thead>
-                            <tr>
-                                <th style="width: 36%;">Producto</th>
-                                <th style="width: 12%;" class="col-stock">Stock</th>
-                                <th style="width: 14%;" class="col-precio">Precio (Bs)</th>
-                                <th style="width: 14%;">Cantidad</th>
-                                <th style="width: 14%;">Subtotal (Bs)</th>
-                                <th style="width: 10%;" class="text-center">Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody id="itemsPedidoBody"></tbody>
-                    </table>
-                </div>
-
-                <div class="text-right">
-                    <h5 class="mb-0">Total: Bs <span id="pedidoTotal">0.00</span></h5>
-                </div>
-
-                <template id="tplItemPedido">
-                    <tr>
-                        <td style="padding-right: 2px; padding-left: 2px;">
-                            <input type="hidden" class="item-producto-id" name="producto_id[]" required>
-                            <input
-                                type="text"
-                                class="form-control form-control-sm item-producto-buscar"
-                                placeholder="Buscar producto por nombre..."
-                                autocomplete="off"
-                                required
-                                style="font-size:1.1em; padding:4px 6px;"
-                            >
-                        </td>
-                        <td class="col-stock" style="padding-right: 2px; padding-left: 2px;">
-                            <input type="text" class="form-control form-control-sm item-stock" value="0" readonly style="padding:4px 6px;">
-                        </td>
-                        <td class="col-precio" style="padding-right: 2px; padding-left: 2px;">
-                            <input type="text" class="form-control form-control-sm item-precio" value="0.00" readonly style="padding:4px 6px;">
-                        </td>
-                        <td style="padding-right: 2px; padding-left: 2px;">
-                            <div class="item-cantidad-wrap justify-content-center" style="gap:8px;">
-                                <input type="number" min="1" class="form-control form-control-sm item-cantidad" name="cantidad[]" value="1" required style="max-width:50px; text-align:center; padding:4px 6px;">
-                            </div>
-                        </td>
-                        <td style="padding-right: 2px; padding-left: 2px;">
-                            <input type="text" class="form-control form-control-sm item-subtotal" value="0.00" readonly style="padding:4px 6px;">
-                        </td>
-                        <td class="text-center" style="padding-right: 2px; padding-left: 2px;">
-                            <button type="button" class="btn btn-outline-danger btn-xs btn-quitar-item" title="Quitar" style="padding:2px 6px; font-size:14px;">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </td>
-                    </tr>
-                </template>
-
-                <small class="text-muted">El pedido guarda el precio unitario vigente del producto.</small>
-
-                <div class="mt-3 text-right">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar Pedido</button>
-                </div>
-            </form>
+                <small class="text-muted">La fecha de entrega no puede ser menor a hoy.</small>
+            </div>
         </div>
-    </div>
+
+        <div class="alert alert-danger d-none" id="pedidoCrearError" role="alert"></div>
+
+        <div class="row pedido-workspace">
+            <div class="col-lg-7 pedido-carrito-col">
+                <section class="card pedido-panel pedido-carrito-panel">
+                    <div class="pedido-panel-heading pedido-carrito-heading">
+                        <div>
+                            <h5><i class="fas fa-shopping-cart"></i> Items en pedido</h5>
+                            <small><span id="pedidoCantidadItems">0</span> productos seleccionados</small>
+                        </div>
+                        <button type="button" class="btn btn-light btn-sm" id="btnAgregarItem">
+                            <i class="fas fa-plus"></i> Añadir línea
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm pedido-items-table mb-0" id="tablaItemsPedido">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 36%;">Producto</th>
+                                        <th style="width: 10%;" class="col-stock">Stock</th>
+                                        <th style="width: 14%;" class="col-precio">Precio</th>
+                                        <th style="width: 14%;">Cantidad</th>
+                                        <th style="width: 16%;">Importe</th>
+                                        <th style="width: 10%;" class="text-center">Quitar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itemsPedidoBody"></tbody>
+                            </table>
+                            <div class="pedido-carrito-vacio" id="pedidoCarritoVacio">
+                                <i class="fas fa-cart-plus"></i>
+                                <span>Elige productos del catálogo para comenzar el pedido.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pedido-total-bar">
+                        <span>TOTAL</span>
+                        <strong>Bs <span id="pedidoTotal">0.00</span></strong>
+                    </div>
+                    <div class="pedido-carrito-footer">
+                        <small class="text-muted">Se guardará el precio unitario vigente de cada producto.</small>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar pedido
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-5 pedido-catalogo-col">
+                <section class="card pedido-panel pedido-catalogo-panel">
+                    <div class="pedido-panel-heading pedido-catalogo-heading">
+                        <h5><i class="fas fa-boxes-stacked"></i> Productos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="input-group pedido-catalogo-busqueda">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            </div>
+                            <input type="search" class="form-control" id="pedidoBuscarProducto" placeholder="Busca un producto..." autocomplete="off">
+                        </div>
+                        <div class="pedido-productos-grid" id="pedidoProductosCatalogo" aria-live="polite"></div>
+                        <div class="pedido-catalogo-vacio d-none" id="pedidoCatalogoSinResultados">No se encontraron productos.</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <template id="tplItemPedido">
+            <tr>
+                <td>
+                    <input type="hidden" class="item-producto-id" name="producto_id[]" required>
+                    <input
+                        type="text"
+                        class="form-control form-control-sm item-producto-buscar"
+                        placeholder="Buscar producto..."
+                        autocomplete="off"
+                        required
+                    >
+                </td>
+                <td class="col-stock">
+                    <input type="text" class="form-control form-control-sm item-stock" value="0" readonly>
+                </td>
+                <td class="col-precio">
+                    <input type="text" class="form-control form-control-sm item-precio" value="0.00" readonly>
+                </td>
+                <td>
+                    <div class="item-cantidad-wrap justify-content-center">
+                        <input type="number" min="1" class="form-control form-control-sm item-cantidad" name="cantidad[]" value="1" required>
+                    </div>
+                </td>
+                <td>
+                    <input type="text" class="form-control form-control-sm item-subtotal" value="0.00" readonly>
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-outline-danger btn-sm btn-quitar-item" title="Quitar" aria-label="Quitar producto">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        </template>
+    </form>
 </div>
 
 {{ clientes_data|json_script:"clientes-data-pedidos" }}
@@ -157,5 +197,5 @@
 {% endblock %}
 
 {% block scripts_extra %}
-<script src="{% static 'js/pedidos/crear.js' %}"></script>
+<script src="{% static 'js/pedidos/crear.js' %}?v=20261211b"></script>
 {% endblock %}
