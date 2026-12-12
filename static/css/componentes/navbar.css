@@ -99,6 +99,10 @@
     transition: opacity 0.15s ease;
 }
 
+.navbar-logo {
+    min-width: 0;
+}
+
 .navbar-logo a:hover {
     opacity: 1;
 }
@@ -580,10 +584,6 @@
         display: none;
     }
 
-    .navbar-brand-text {
-        display: none;
-    }
-
     .navbar-dropdown {
         right: 0;
         min-width: 240px;
@@ -915,13 +915,16 @@
         gap: 0.5rem;
     }
     
-    /* Ocultar texto del logo en móviles muy pequeños */
-    .navbar-brand-text {
-        display: none;
-    }
-    
     .navbar-logo a {
         font-size: 1.25rem;
+    }
+
+    .navbar-logo-img {
+        height: 36px;
+    }
+
+    .navbar-brand-text {
+        font-size: 0.875rem;
     }
     
     .navbar-right {
