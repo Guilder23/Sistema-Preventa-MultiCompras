@@ -70,7 +70,7 @@
 .stat-card--primary .stat-card-icon {
     background: var(--color-primario-soft);
     color: var(--color-primario);
-    border-color: rgba(115, 173, 45, 0.35);
+    border-color: rgba(22, 143, 229, 0.35);
 }
 
 .stat-card--secondary::before {
