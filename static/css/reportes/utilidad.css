@@ -1,8 +1,8 @@
 .utilidad-page {
-    --utilidad-ink: #02300c;
-    --utilidad-muted: #687b86;
-    --utilidad-line: #dce5e8;
-    --utilidad-teal: #73ad2d;
+    --utilidad-ink: var(--color-secundario);
+    --utilidad-muted: var(--color-texto-secundario);
+    --utilidad-line: var(--color-borde);
+    --utilidad-teal: var(--color-primario);
     padding: 1.5rem;
     color: var(--utilidad-ink);
 }
@@ -41,7 +41,7 @@
 
 .utilidad-eyebrow {
     margin: 0 0 .25rem;
-    color: #48c5bb;
+    color: var(--utilidad-teal);
     font-size: .72rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -87,7 +87,7 @@
     min-width: 0;
     padding: 1rem;
     border: 1px solid var(--utilidad-line);
-    border-top: 3px solid #2874c8;
+    border-top: 3px solid var(--utilidad-teal);
     background: #fff;
 }
 
@@ -169,7 +169,7 @@
 
 .utilidad-table tfoot {
     border-top: 2px solid var(--utilidad-line);
-    background: #eef3f4;
+    background: #eef2f7;
 }
 
 .utilidad-table tfoot th {

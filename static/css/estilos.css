@@ -5,19 +5,19 @@
    ============================================================================ */
 
 :root {
-    /* Paleta verde inspirada en Banco Ganadero */
-    --color-primario: #73ad2d;
-    --color-primario-hover: #73ad2d;
-    --color-secundario: #02300c;
-    --color-secundario-hover: #02300c;
-    --color-acento: #73ad2d;
-    --color-acento-hover: #73ad2d;
+    /* Azul y azul marino inspirados en la interfaz de referencia */
+    --color-primario: #168fe5;
+    --color-primario-hover: #087ac5;
+    --color-secundario: #293042;
+    --color-secundario-hover: #202637;
+    --color-acento: #168fe5;
+    --color-acento-hover: #087ac5;
 
     /* Derivadas (usadas para bordes/hover suaves) */
-    --color-primario-soft: rgba(115, 173, 45, 0.10);
-    --color-secundario-soft: rgba(2, 48, 12, 0.12);
-    --color-borde-acento: rgba(115, 173, 45, 0.22);
-    --color-acento-soft: rgba(139, 195, 74, 0.14);
+    --color-primario-soft: rgba(22, 143, 229, 0.10);
+    --color-secundario-soft: rgba(41, 48, 66, 0.10);
+    --color-borde-acento: rgba(22, 143, 229, 0.22);
+    --color-acento-soft: rgba(22, 143, 229, 0.14);
 
     /* Estados */
     --color-exito: #16a34a;
@@ -26,14 +26,14 @@
     --color-info: #0ea5e9;
 
     /* Neutrales (modo claro) */
-    --color-fondo: #f8fafc;
+    --color-fondo: #f4f5f9;
     --color-blanco: #ffffff;
-    --color-gris-claro: #f1f5f9;
-    --color-gris-oscuro: #334155;
+    --color-gris-claro: #eef2f7;
+    --color-gris-oscuro: #344054;
 
-    --color-texto: #0f172a;
-    --color-texto-secundario: #64748b;
-    --color-borde: #e2e8f0;
+    --color-texto: #303846;
+    --color-texto-secundario: #697586;
+    --color-borde: #e2e7ef;
 
     /* Radios */
     --radio-sm: 6px;
@@ -108,9 +108,50 @@ a:hover {
 }
 
 /* Colores finales de marca: evita diferencias entre módulos y temas */
-.navbar-principal,
 .page-header {
-    background-color: #02300c !important;
+    background-color: var(--color-secundario) !important;
+}
+
+.navbar-principal {
+    background-color: var(--color-blanco) !important;
+    color: var(--color-texto);
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.navbar-principal .navbar-logo a,
+.navbar-principal .navbar-brand-text,
+.navbar-principal .navbar-empresa,
+.navbar-principal .navbar-tc,
+.navbar-principal .navbar-icon-btn,
+.navbar-principal .navbar-user-btn,
+.navbar-principal .sidebar-toggle-btn {
+    color: var(--color-texto);
+}
+
+.navbar-principal .navbar-empresa,
+.navbar-principal .navbar-tc,
+.navbar-principal .navbar-icon-btn,
+.navbar-principal .navbar-user-btn,
+.navbar-principal .sidebar-toggle-btn {
+    background-color: var(--color-gris-claro);
+    border-color: var(--color-borde);
+}
+
+.navbar-principal .navbar-empresa:hover,
+.navbar-principal .navbar-tc:hover,
+.navbar-principal .navbar-icon-btn:hover,
+.navbar-principal .navbar-user-btn:hover,
+.navbar-principal .sidebar-toggle-btn:hover {
+    background-color: var(--color-primario-soft);
+    border-color: var(--color-borde-acento);
+}
+
+.navbar-principal .navbar-user-btn {
+    height: 40px;
+    padding: 0.25rem 0.6rem 0.25rem 0.35rem;
+    gap: 0.55rem;
+    border-radius: 999px;
+    background-color: var(--color-blanco);
 }
 
 .btn-nuevo,
@@ -118,7 +159,7 @@ a:hover {
 .sidebar-link.active,
 .sidebar-submenu-link.active,
 .login-header {
-    background-color: #73ad2d !important;
+    background-color: var(--color-primario) !important;
 }
 
 .btn-nuevo,
@@ -126,5 +167,5 @@ a:hover {
 .sidebar-link.active,
 .sidebar-submenu-link.active,
 .login-header {
-    border-color: #73ad2d !important;
+    border-color: var(--color-primario) !important;
 }

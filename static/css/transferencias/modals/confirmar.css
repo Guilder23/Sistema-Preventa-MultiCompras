@@ -2,7 +2,7 @@
     --transfer-ink: #172b3a;
     --transfer-muted: #647681;
     --transfer-line: #d7e0e5;
-    --transfer-accent: #73ad2d;
+    --transfer-accent: var(--color-primario);
 }
 
 .transfer-confirm-modal .modal-header {
